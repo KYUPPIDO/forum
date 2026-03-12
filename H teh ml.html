@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/2.0.2/anime.min.js"></script>
+</head>
+<body class="loading">
+
+
+  <!-- ===== AUTH MODALS ===== -->
+
+  <!-- Login Modal -->
+  <input type="checkbox" id="login-modal-toggle" class="modal-toggle">
+  <div class="modal-overlay" id="login-overlay">
+    <div class="modal">
+      <label for="login-modal-toggle" class="modal-close">&times;</label>
+      <h2>Log In</h2>
+      <p class="modal-subtitle">Welcome back to the forum</p>
+      <form class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email or Username</label>
+          <input type="text" id="login-email" placeholder="Enter your email or username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Password" required>
+        </div>
+        <div class="form-error" id="login-error">Invalid email or password</div>
+        <button type="submit" class="btn-submit">Log In</button>
+      </form>
+      <p class="auth-switch">New here? <label for="login-modal-toggle" class="link-switch" id="switch-to-register">Sign Up</label></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <input type="checkbox" id="register-modal-toggle" class="modal-toggle">
+  <div class="modal-overlay" id="register-overlay">
+    <div class="modal">
+      <label for="register-modal-toggle" class="modal-close">&times;</label>
+      <h2>Sign Up</h2>
+      <p class="modal-subtitle">Join the conversation</p>
+      <form class="auth-form">
+        <div class="form-group">
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input type="text" id="register-username" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" placeholder="Create a password" required>
+        </div>
+        <div class="form-group">
+          <label for="register-confirm">Confirm Password</label>
+          <input type="password" id="register-confirm" placeholder="Confirm your password" required>
+        </div>
+        <div class="form-error" id="register-error">Email is already taken</div>
+        <button type="submit" class="btn-submit">Sign Up</button>
+      </form>
+      <p class="auth-switch">Already have an account? <label for="register-modal-toggle" class="link-switch" id="switch-to-login">Log In</label></p>
+    </div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <span class="logo">forum</span>
+    <input class="search-bar" type="text" placeholder="Search anything...">
+    <div class="nav-right">
+      <!-- Animated theme toggle -->
+      <div class="theme-button-wrapper">
+        <div class="theme-button">
+          <div class="theme-text">&#9789; Dark</div>
+        </div>
+      </div>
+
+      <!-- Logged-out state -->
+      <div class="nav-auth" id="nav-logged-out">
+        <label for="login-modal-toggle" class="btn-login">Log In</label>
+      </div>
+
+      <!-- Logged-in state (hidden by default) -->
+      <div class="nav-auth nav-user" id="nav-logged-in" style="display:none;">
+        <div class="user-menu-wrapper">
+          <button class="btn-user-avatar" id="user-menu-btn">
+            <div class="nav-avatar"></div>
+            <span class="nav-username">username</span>
+            <span class="user-caret">&#9662;</span>
+          </button>
+          <div class="user-dropdown" id="user-dropdown">
+            <a href="#">&#128100; Profile</a>
+            <a href="#">&#9881; Settings</a>
+            <hr>
+            <a href="#" class="logout-link">&#10140; Log Out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" checked>
+    <aside class="sidebar-left">
+      <label for="sidebar-toggle" class="sidebar-btn">&#9776; Menu</label>
+      <div class="sidebar-content">
+        <div class="nav-section">
+          <a href="#"><span class="icon">&#9733;</span> Popular</a>
+          <a href="#"><span class="icon">&#9881;</span> Explore</a>
+          <a href="#" class="logged-in-only"><img src="icon/mypost.svg" alt="My Posts" class="vote-icon"> My Posts</a>
+          <a href="#" class="logged-in-only"><span class="icon">&#9829;</span> Liked Posts</a>
+        </div>
+        <hr>
+        <div class="section-label">Categories</div>
+        <div class="link-list category-list">
+          <a href="#" class="category-link active">All</a>
+          <a href="#" class="category-link">General</a>
+          <a href="#" class="category-link">Help</a>
+          <a href="#" class="category-link">Off Topic</a>
+          <a href="#" class="category-link">Gaming</a>
+          <a href="#" class="category-link">Music</a>
+          <a href="#" class="category-link">Tech</a>
+          <a href="#" class="category-link">News</a>
+        </div>
+        <hr>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN FEED ===== -->
+    <main class="feed">
+
+      <!-- Create post box (visible when logged in) -->
+      <div class="create-post-box" id="create-post-box">
+        <div class="create-post-header">
+          <div class="avatar"></div>
+          <label for="create-post-toggle" class="create-post-input">Create a post...</label>
+        </div>
+      </div>
+
+      <!-- Expanded create post form (hidden by default) -->
+      <input type="checkbox" id="create-post-toggle" class="modal-toggle">
+      <div class="modal-overlay" id="create-post-overlay">
+        <div class="modal modal-wide">
+          <label for="create-post-toggle" class="modal-close">&times;</label>
+          <h2>Create Post</h2>
+          <form class="create-post-form">
+            <div class="form-group">
+              <label for="post-title">Title</label>
+              <input type="text" id="post-title" placeholder="An interesting title" required>
+            </div>
+            <div class="form-group">
+              <label for="post-body">Body</label>
+              <textarea id="post-body" rows="6" placeholder="What are your thoughts?"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Categories</label>
+              <div class="category-picker">
+                <label class="category-tag"><input type="checkbox" name="category" value="general"> General</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="help"> Help</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="offtopic"> Off Topic</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="gaming"> Gaming</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="music"> Music</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="tech"> Tech</label>
+                <label class="category-tag"><input type="checkbox" name="category" value="news"> News</label>
+              </div>
+            </div>
+            <button type="submit" class="btn-submit">Post</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button class="filter-pill active"><img src="icon/trending.svg" alt="Trending" class="vote-icon"> Trending</button>
+          <button class="filter-pill"><img src="icon/new.svg" alt="New" class="vote-icon"> New</button>
+        </div>
+        <select class="filter-select">
+          <option>All Categories</option>
+          <option>General</option>
+          <option>Help</option>
+          <option>Off Topic</option>
+          <option>Gaming</option>
+          <option>Music</option>
+          <option>Tech</option>
+          <option>News</option>
+        </select>
+      </div>
+
+
+      <!-- Post 1 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="avatar"></div>
+          <span class="post-author">alice42</span>
+          <span class="community">f/general</span>
+          <span class="post-time">&middot; 14 h ago</span>
+          <div class="post-categories">
+            <span class="post-cat">General</span>
+          </div>
+        </div>
+        <h3>Welcome to the forum &mdash; read this first!</h3>
+        <div class="post-image">[ image placeholder ]</div>
+        <div class="post-actions">
+          <div class="vote-group">
+            <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+            <span class="vote-count">6.7k</span>
+            <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+          </div>
+            <button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 1.4k</button>
+        </div>
+
+        <!-- Comments section -->
+        <div class="comments-section">
+          <div class="comments-toggle-bar">
+              <button class="comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (3)</button>
+          </div>
+          <div class="comments-list">
+            <!-- Comment 1 -->
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">bob99</span>
+                <span class="comment-time">&middot; 12 h ago</span>
+              </div>
+              <p class="comment-body">Thanks for the great intro post! Very helpful for new members.</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">42</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+            <!-- Comment 2 -->
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">carla_dev</span>
+                <span class="comment-time">&middot; 10 h ago</span>
+              </div>
+              <p class="comment-body">Pinned this to my bookmarks. Cheers!</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">18</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+            <!-- Comment 3 -->
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">dave_m</span>
+                <span class="comment-time">&middot; 8 h ago</span>
+              </div>
+              <p class="comment-body">Quick question &mdash; where do I find the rules for each community?</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">5</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+
+            <!-- Add comment form -->
+            <div class="add-comment logged-in-only">
+              <div class="comment-avatar"></div>
+              <form class="comment-form">
+                <input type="text" placeholder="Add a comment..." class="comment-input">
+                <button type="submit" class="btn-comment-submit">&#10148;</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 2 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="avatar"></div>
+          <span class="post-author">newuser_23</span>
+          <span class="community">f/help</span>
+          <span class="post-time">&middot; 5 h ago</span>
+          <div class="post-categories">
+            <span class="post-cat">Help</span>
+          </div>
+        </div>
+        <h3>How do I reset my password?</h3>
+        <p class="post-body">I forgot my password and the reset email never arrived. Has anyone else had this issue? Any workarounds?</p>
+        <div class="post-actions">
+          <div class="vote-group">
+            <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+            <span class="vote-count">234</span>
+            <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+          </div>
+            <button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 18</button>
+        </div>
+
+        <!-- Comments section -->
+        <div class="comments-section">
+          <div class="comments-toggle-bar">
+              <button class="comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (1)</button>
+          </div>
+          <div class="comments-list">
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">mod_sarah</span>
+                <span class="comment-time">&middot; 4 h ago</span>
+              </div>
+              <p class="comment-body">Check your spam folder! If it's still not there, contact support@forum.com directly.</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">67</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+            <div class="add-comment logged-in-only">
+              <div class="comment-avatar"></div>
+              <form class="comment-form">
+                <input type="text" placeholder="Add a comment..." class="comment-input">
+                <button type="submit" class="btn-comment-submit">&#10148;</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 3 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="avatar"></div>
+          <span class="post-author">musiclover</span>
+          <span class="community">f/offtopic</span>
+          <span class="post-time">&middot; 1 day ago</span>
+          <div class="post-categories">
+            <span class="post-cat">Off Topic</span>
+            <span class="post-cat">Music</span>
+          </div>
+        </div>
+        <h3>What are you listening to right now?</h3>
+        <div class="post-image">[ image placeholder ]</div>
+        <div class="post-actions">
+          <div class="vote-group">
+            <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+            <span class="vote-count">892</span>
+            <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+          </div>
+            <button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 128</button>
+        </div>
+
+        <!-- Comments section -->
+        <div class="comments-section">
+          <div class="comments-toggle-bar">
+              <button class="comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (2)</button>
+          </div>
+          <div class="comments-list">
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">vinyl_head</span>
+                <span class="comment-time">&middot; 20 h ago</span>
+              </div>
+              <p class="comment-body">Lately it's been a lot of jazz. John Coltrane on repeat!</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">31</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">beats_daily</span>
+                <span class="comment-time">&middot; 18 h ago</span>
+              </div>
+              <p class="comment-body">Lo-fi hip hop beats to study to, obviously &#127925;</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">24</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+            <div class="add-comment logged-in-only">
+              <div class="comment-avatar"></div>
+              <form class="comment-form">
+                <input type="text" placeholder="Add a comment..." class="comment-input">
+                <button type="submit" class="btn-comment-submit">&#10148;</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+
+  </div>
+
+  <script src="animation.js"></script>
+  <script>
+    window.addEventListener('load', function() {
+      document.body.classList.remove('loading');
+    });
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
