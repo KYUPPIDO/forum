@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 	//"forum/users"
+	"forum/handlers"
 )
 
 type loggingResponseWriter struct {
@@ -48,7 +49,7 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		http.ServeFile(w, r, "H teh ml.html")
+		http.ServeFile(w, r, "index.html")
 	})
 	//users.UserRegister()
 	
@@ -61,6 +62,8 @@ func main() {
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
+	
+	http.HandleFunc("/register", handlers.RegisterHandler)
 
 	err := http.ListenAndServe(addr, requestLogger(mux))
 	if err != nil {
