@@ -1,0 +1,72 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"syscall"
+	"time"
+	//"forum/users"
+)
+
+type loggingResponseWriter struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (lrw *loggingResponseWriter) WriteHeader(code int) {
+	lrw.statusCode = code
+	lrw.ResponseWriter.WriteHeader(code)
+}
+
+func requestLogger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		lrw := &loggingResponseWriter{ResponseWriter: w, statusCode: http.StatusOK}
+
+		next.ServeHTTP(lrw, r)
+
+		log.Printf("%s %s -> %d (%s)", r.Method, r.URL.Path, lrw.statusCode, time.Since(start))
+	})
+}
+
+
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	mux := http.NewServeMux()
+
+	// Serve the main page file that already exists in the project root.
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeFile(w, r, "index.html")
+	})
+	//users.UserRegister()
+	
+
+	// Static assets.
+	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
+	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
+	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
+	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+
+	addr := fmt.Sprintf(":%s", port)
+	log.Printf("Forum server starting on http://localhost%s", addr)
+
+	err := http.ListenAndServe(addr, requestLogger(mux))
+	if err != nil {
+		if errors.Is(err, syscall.EADDRINUSE) {
+			log.Fatalf("port %s is already in use. Stop the other process or run with: PORT=8081 go run .", port)
+		}
+		log.Fatalf("server stopped with error: %v", err)
+	}
+}
