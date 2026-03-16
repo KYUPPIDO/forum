@@ -1,0 +1,68 @@
+:root {
+  /* Colors - Light theme (default) */
+  --bg-primary: #FAF9F6;
+  --bg-card: #FFFFFF;
+  --bg-input: #F0EFEB;
+  --border-light: #EDECE8;
+  --text-primary: #1a1a1b;
+  --text-muted: #878a8c;
+  --text-faint: #a8aaab;
+  --accent-primary: #96bfe6;
+  --accent-hover: #7aaed4;
+  --success: #2ecc71;
+  --error: #e74c3c;
+  --warning: #f39c12;
+  
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-xxl: 24px;
+  
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  
+  /* Typography */
+  --font-xs: 0.68rem;
+  --font-sm: 0.72rem;
+  --font-base: 0.82rem;
+  --font-md: 0.88rem;
+  --font-lg: 1.05rem;
+  --font-xl: 1.3rem;
+  --font-xxl: 1.4rem;
+  
+  /* Layout */
+  --navbar-height: 48px;
+  --sidebar-width: 210px;
+  --sidebar-right-width: 280px;
+  --max-width: 1200px;
+  
+  /* Transitions */
+  --transition-fast: 0.15s;
+  --transition-base: 0.2s;
+  --transition-slow: 0.3s;
+  
+  /* Z-index */
+  --z-dropdown: 200;
+  --z-navbar: 100;
+  --z-modal: 1000;
+  --z-skeleton: 9999;
+}
+
+body.dark {
+  --bg-primary: #28282B;
+  --bg-card: #323236;
+  --bg-input: #3c3c41;
+  --border-light: #47474d;
+  --text-primary: #e4e4e7;
+  --text-muted: #9e9ea3;
+  --text-faint: #78787e;
+  --accent-primary: #96bfe6;
+  --accent-hover: #b5d4f0;
+}
