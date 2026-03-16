@@ -48,7 +48,7 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		http.ServeFile(w, r, "H teh ml.html")
+		http.ServeFile(w, r, "index.html")
 	})
 	//users.UserRegister()
 	
