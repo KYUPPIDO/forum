@@ -8,6 +8,7 @@ import (
 	"os"
 	"syscall"
 	"time"
+	//"forum/users"
 )
 
 type loggingResponseWriter struct {
@@ -31,6 +32,8 @@ func requestLogger(next http.Handler) http.Handler {
 	})
 }
 
+
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -47,6 +50,8 @@ func main() {
 		}
 		http.ServeFile(w, r, "H teh ml.html")
 	})
+	//users.UserRegister()
+	
 
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
