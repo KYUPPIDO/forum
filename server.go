@@ -57,6 +57,7 @@ func main() {
 	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
 	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
+	mux.HandleFunc("/api/posts", post.GetPostsHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)

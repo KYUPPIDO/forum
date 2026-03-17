@@ -2,12 +2,75 @@ package post
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	_ "github.com/mattn/go-sqlite3"
 )
+
+type PostJSON struct {
+	ID         int      `json:"id"`
+	Title      string   `json:"title"`
+	Body       string   `json:"body"`
+	Author     string   `json:"author"`
+	Date       string   `json:"date"`
+	Categories []string `json:"categories"`
+}
+
+func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	db, err := sql.Open("sqlite3", "./database/forum.db")
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	defer db.Close()
+
+	rows, err := db.Query(`
+		SELECT p.Post_id, p.Post_title, p.Post_content,
+		       COALESCE(u.username, 'unknown') AS author,
+		       p.created_at,
+		       COALESCE(GROUP_CONCAT(c.name, ','), '') AS categories
+		FROM post p
+		LEFT JOIN logged_users u ON p.Creator_id = u.User_id
+		LEFT JOIN Post_Categories pc ON p.Post_id = pc.Post_id
+		LEFT JOIN categories c ON pc.Cat_id = c.ID
+		GROUP BY p.Post_id
+		ORDER BY p.Post_id DESC`)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	posts := make([]PostJSON, 0)
+	for rows.Next() {
+		var p PostJSON
+		var cats string
+		if err := rows.Scan(&p.ID, &p.Title, &p.Body, &p.Author, &p.Date, &cats); err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if cats != "" {
+			p.Categories = strings.Split(cats, ",")
+		} else {
+			p.Categories = []string{}
+		}
+		posts = append(posts, p)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(posts); err != nil {
+		http.Error(w, "Encode error", http.StatusInternalServerError)
+	}
+}
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -110,5 +173,60 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	log.Print("title:", title)
 	log.Print("body:", body)
 	log.Print("categories:", Cat_ID)
-	w.Write([]byte("Post created successfully"))
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
+
+/*
+
+<!-- Post -->
+<div class="post">
+        <div class="post-header">
+          <div class="avatar"></div>
+          <span class="post-author">newuser_23</span>
+          <span class="community">f/help</span>
+          <span class="post-time">&middot; 5 h ago</span>
+          <div class="post-categories">
+            <span class="post-cat">Help</span>
+          </div>
+        </div>
+        <h3>How do I reset my password?</h3>
+        <p class="post-body">I forgot my password and the reset email never arrived. Has anyone else had this issue? Any workarounds?</p>
+        <div class="post-actions">
+          <div class="vote-group">
+            <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+            <span class="vote-count">234</span>
+            <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+          </div>
+            <button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 18</button>
+       </div>
+
+			<!-- comment -->
+           <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar"></div>
+                <span class="comment-author">dave_m</span>
+                <span class="comment-time">&middot; 8 h ago</span>
+              </div>
+              <p class="comment-body">Quick question &mdash; where do I find the rules for each community?</p>
+              <div class="comment-actions">
+                <div class="vote-group vote-group-sm">
+                  <button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>
+                  <span class="vote-count">5</span>
+                  <button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>
+                </div>
+                <button class="comment-reply-btn">Reply</button>
+              </div>
+            </div>
+
+            <!-- Add comment form -->
+            <div class="add-comment logged-in-only">
+              <div class="comment-avatar"></div>
+              <form class="comment-form">
+                <input type="text" placeholder="Add a comment..." class="comment-input">
+                <button type="submit" class="btn-comment-submit">&#10148;</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+*/
