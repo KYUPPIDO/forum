@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"forum/users"
 )
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Print("a")
 
 	if r.Method == "POST" {
 
@@ -16,14 +18,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		password2 := r.FormValue("password2")
 
 		if password1 != password2 {
-			fmt.Fprintf(w, "Passwords do not match")
+			log.Print(w, "Passwords do not match")
 			return
 		}
 
-		log.Print("Email:", email)
-		log.Print("Username:", username)
-		log.Print("Password:", password1)
-
+		users.UserRegister(email,username,password1)
 		log.Print(w, "Account created for %s", username)
 	}
 }

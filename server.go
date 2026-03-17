@@ -59,12 +59,10 @@ func main() {
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
 	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
 	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+	mux.HandleFunc("/register", handlers.RegisterHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
-	
-	http.HandleFunc("/register", handlers.RegisterHandler)
-
 	err := http.ListenAndServe(addr, requestLogger(mux))
 	if err != nil {
 		if errors.Is(err, syscall.EADDRINUSE) {
