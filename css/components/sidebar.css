@@ -1,0 +1,199 @@
+/* Left sidebar */
+.sidebar-toggle {
+  display: none;
+}
+
+.sidebar-left {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-sm);
+  height: fit-content;
+  position: sticky;
+  top: calc(var(--navbar-height) + var(--space-xl));
+  transition: width var(--transition-slow);
+}
+
+.sidebar-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--accent-primary);
+  cursor: pointer;
+  transition: background var(--transition-base);
+  user-select: none;
+}
+
+.sidebar-btn:hover {
+  background: var(--bg-input);
+}
+
+.sidebar-content {
+  overflow-y: auto;
+  max-height: 70vh;
+  opacity: 1;
+  transition: max-height var(--transition-slow), opacity var(--transition-base), margin-top var(--transition-slow);
+  margin-top: var(--space-sm);
+}
+
+/* Collapsed state */
+.sidebar-toggle:not(:checked) ~ .sidebar-left .sidebar-content {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+}
+
+.sidebar-toggle:not(:checked) ~ .sidebar-left {
+  width: auto;
+}
+
+/* Navigation sections */
+.sidebar-left .nav-section a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+.sidebar-left .nav-section a:hover {
+  background: var(--bg-input);
+  color: var(--accent-primary);
+}
+
+.sidebar-left .nav-section a .icon {
+  font-size: var(--font-lg);
+  width: 24px;
+  text-align: center;
+  color: var(--accent-primary);
+}
+
+.sidebar-left .section-label {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 6px 14px 8px;
+}
+
+/* Category links */
+.category-link {
+  position: relative;
+}
+
+.category-link.active {
+  color: var(--accent-primary) !important;
+  font-weight: 700;
+}
+
+.sidebar-left .link-list a {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-base);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-base), color var(--transition-base), padding-left var(--transition-base);
+}
+
+.sidebar-left .link-list a:hover {
+  background: var(--bg-input);
+  color: var(--text-primary);
+  padding-left: 18px;
+}
+
+/* Right sidebar */
+.sidebar-right {
+  width: var(--sidebar-right-width);
+  flex-shrink: 0;
+}
+
+.widget {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.widget h3 {
+  font-size: var(--font-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-faint);
+  margin-bottom: var(--space-md);
+  font-weight: 700;
+}
+
+.widget-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 0;
+}
+
+.widget-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+}
+
+.widget-info {
+  flex: 1;
+}
+
+.widget-name {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.widget-members {
+  font-size: var(--font-sm);
+  color: var(--text-faint);
+}
+
+.widget .see-more {
+  display: block;
+  margin-top: var(--space-md);
+  font-size: var(--font-base);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.widget .see-more:hover {
+  color: var(--accent-hover);
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: var(--font-base);
+  color: var(--text-muted);
+}
+
+.stat-row strong {
+  color: var(--text-primary);
+}
+
+.online-dot::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--success);
+  border-radius: 50%;
+  margin-right: 5px;
+}
