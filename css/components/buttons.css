@@ -1,0 +1,220 @@
+.btn-login {
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  border-radius: 20px;  /* Keep as 20px, not using variable if that's what original had */
+  padding: 7px 18px;
+  font-weight: 700;
+  font-size: 0.82rem;    /* Keep exact original size */
+  cursor: pointer;
+}
+
+.btn-login:hover {
+  background: var(--accent-hover);
+}
+
+.btn-submit {
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  border-radius: 20px;  /* Keep as 20px, not using variable if that's what original had */
+  padding: 7px 18px;
+  font-weight: 700;
+  font-size: 0.82rem;    /* Keep exact original size */
+  cursor: pointer;
+}
+
+.btn-submit:hover {
+  background: var(--accent-hover);
+}
+/* Base button styles */
+.btn {
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: 7px 18px;
+  font-weight: 700;
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-outline {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+}
+
+.btn-outline:hover {
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+.btn-sm {
+  padding: 4px 14px;
+  font-size: var(--font-sm);
+}
+
+.btn-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+/* Vote buttons */
+.vote-group {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.vote-btn {
+  background: none;
+  border: none;
+  padding: 6px var(--space-sm);
+  font-size: var(--font-base);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+}
+
+.vote-btn.upvote:hover {
+  color: #e8732b;
+  background: rgba(232,115,43,0.1);
+}
+
+.vote-btn.downvote:hover {
+  color: #7193ff;
+  background: rgba(113,147,255,0.1);
+}
+
+.vote-btn.upvote.voted { color: #e8732b; }
+.vote-btn.downvote.voted { color: #7193ff; }
+
+.vote-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.vote-count {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 0 2px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.vote-group-sm .vote-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.vote-group-sm .vote-btn {
+  padding: 3px 6px;
+  font-size: var(--font-sm);
+}
+
+.vote-group-sm .vote-count {
+  font-size: var(--font-sm);
+  min-width: 20px;
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-pill:hover {
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+.filter-pill.active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.filter-select {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* Theme button */
+.theme-button-wrapper {
+  height: 30px;
+  width: 120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.theme-button {
+  background: var(--accent-primary);
+  height: 30px;
+  text-align: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  right: 0;
+  cursor: pointer;
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-text {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.theme-button span {
+  pointer-events: none;
+}

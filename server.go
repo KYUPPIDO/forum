@@ -33,8 +33,6 @@ func requestLogger(next http.Handler) http.Handler {
 	})
 }
 
-
-
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -52,13 +50,12 @@ func main() {
 		http.ServeFile(w, r, "index.html")
 	})
 	//users.UserRegister()
-	
 
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
-	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
-	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("css"))))
+	mux.Handle("/javascript/", http.StripPrefix("/javascript/", http.FileServer(http.Dir("javascript"))))
 	mux.HandleFunc("/register", handlers.RegisterHandler)
 
 	addr := fmt.Sprintf(":%s", port)
