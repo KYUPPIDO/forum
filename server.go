@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"forum/post"
 	"log"
 	"net/http"
 	"os"
@@ -53,8 +54,10 @@ func main() {
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
-	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("css"))))
-	mux.Handle("/javascript/", http.StripPrefix("/javascript/", http.FileServer(http.Dir("javascript"))))
+	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
+	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+	mux.HandleFunc("/create-post", post.CreatePostHandler)
+	mux.HandleFunc("/api/posts", post.GetPostsHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
