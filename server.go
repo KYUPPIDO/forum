@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"forum/post"
 	"log"
 	"net/http"
 	"os"
@@ -32,8 +33,6 @@ func requestLogger(next http.Handler) http.Handler {
 	})
 }
 
-
-
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -51,13 +50,13 @@ func main() {
 		http.ServeFile(w, r, "index.html")
 	})
 	//users.UserRegister()
-	
 
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
 	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
 	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+	mux.HandleFunc("/create-post", post.CreatePostHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)

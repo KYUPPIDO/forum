@@ -149,27 +149,31 @@
         <div class="modal modal-wide">
           <label for="create-post-toggle" class="modal-close">&times;</label>
           <h2>Create Post</h2>
-          <form class="create-post-form">
+          <p class="modal-subtitle">Share something useful with the forum.</p>
+          <form class="create-post-form" method="POST" action="/create-post">
             <div class="form-group">
               <label for="post-title">Title</label>
-              <input type="text" id="post-title" placeholder="An interesting title" required>
+              <input type="text" id="post-title" name="title" placeholder="An interesting title" required>
             </div>
+
             <div class="form-group">
               <label for="post-body">Body</label>
-              <textarea id="post-body" rows="6" placeholder="What are your thoughts?"></textarea>
+              <textarea id="post-body" name="body" rows="6" placeholder="What are your thoughts?"></textarea>
             </div>
+
             <div class="form-group">
               <label>Categories</label>
               <div class="category-picker">
-                <label class="category-tag"><input type="checkbox" name="category" value="general"> General</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="help"> Help</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="offtopic"> Off Topic</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="gaming"> Gaming</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="music"> Music</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="tech"> Tech</label>
-                <label class="category-tag"><input type="checkbox" name="category" value="news"> News</label>
+                <label><input type="checkbox" name="categories" value="general"> General</label>
+                <label><input type="checkbox" name="categories" value="help"> Help</label>
+                <label><input type="checkbox" name="categories" value="offtopic"> Off Topic</label>
+                <label><input type="checkbox" name="categories" value="gaming"> Gaming</label>
+                <label><input type="checkbox" name="categories" value="music"> Music</label>
+                <label><input type="checkbox" name="categories" value="tech"> Tech</label>
+                <label><input type="checkbox" name="categories" value="news"> News</label>
               </div>
             </div>
+
             <button type="submit" class="btn-submit">Post</button>
           </form>
         </div>
