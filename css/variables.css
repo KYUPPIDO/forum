@@ -1,7 +1,7 @@
 :root {
   /* Colors - Light theme (default) */
-  --bg-primary: #5c5c5c;
-  --bg-card: #f8af49;
+  --bg-primary: #FAF9F6;
+  --bg-card: #FAF9F6;
   --bg-input: #F0EFEB;
   --border-light: #EDECE8;
   --text-primary: #1a1a1b;
@@ -55,7 +55,7 @@
   --z-skeleton: 9999;
 }
 
-body.dark {
+body.dark, :root.dark {
   --bg-primary: #28282B;
   --bg-card: #323236;
   --bg-input: #3c3c41;
@@ -65,4 +65,16 @@ body.dark {
   --text-faint: #78787e;
   --accent-primary: #96bfe6;
   --accent-hover: #b5d4f0;
+}
+
+body.lush, :root.lush {
+  --bg-primary: #253D2C;
+  --bg-card: #2A4B35;
+  --bg-input: #2E6F40;
+  --border-light: #3D5F47;
+  --text-primary: #CFFFDC;
+  --text-muted: #68BA7F;
+  --text-faint: #4A6B53;
+  --accent-primary: #68BA7F;
+  --accent-hover: #CFFFDC;
 }

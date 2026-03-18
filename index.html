@@ -2,11 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="icon/usergroup.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Forum</title>
   <link rel="stylesheet" href="css/main.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/2.0.2/anime.min.js"></script>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme && savedTheme !== 'light') {
+          document.documentElement.classList.add(savedTheme);
+      }
+    })();
+  </script>
 </head>
 <body class="loading">
 
@@ -67,16 +76,55 @@
     </div>
   </div>
 
+  <!-- Theme Modal -->
+  <input type="checkbox" id="theme-modal-toggle" class="modal-toggle">
+  <div class="modal-overlay" id="theme-overlay">
+    <div class="modal">
+      <label for="theme-modal-toggle" class="modal-close">&times;</label>
+      <h2>Select Theme</h2>
+      <p class="modal-subtitle">Customize your forum appearance</p>
+      <div class="theme-options-grid">
+        <div class="theme-option-card" data-theme="light">
+          <div class="theme-preview-box light-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Light Mode</span>
+        </div>
+        <div class="theme-option-card" data-theme="dark">
+          <div class="theme-preview-box dark-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Dark Mode</span>
+        </div>
+        <div class="theme-option-card" data-theme="lush">
+          <div class="theme-preview-box lush-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Lush Forest</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== NAVBAR ===== -->
   <nav class="navbar">
     <span class="logo">forum</span>
-    <input class="search-bar" type="text" placeholder="Search anything...">
+
     <div class="nav-right">
-      <!-- Animated theme toggle -->
-      <div class="theme-button-wrapper">
-        <div class="theme-button">
-          <div class="theme-text">&#9789; Dark</div>
-        </div>
+      <div class="nav-auth">
+        <label for="theme-modal-toggle" class="btn-login" style="margin-right: 15px;">Themes</label>
       </div>
 
       <!-- Logged-out state -->
@@ -135,13 +183,7 @@
     <!-- ===== MAIN FEED ===== -->
     <main class="feed">
 
-      <!-- Create post box (visible when logged in) -->
-      <div class="create-post-box" id="create-post-box">
-        <div class="create-post-header">
-          <div class="avatar"></div>
-          <label for="create-post-toggle" class="create-post-input">Create a post...</label>
-        </div>
-      </div>
+
 
       <!-- Expanded create post form (hidden by default) -->
       <input type="checkbox" id="create-post-toggle" class="modal-toggle">
@@ -185,16 +227,7 @@
           <button class="filter-pill active"><img src="icon/trending.svg" alt="Trending" class="vote-icon"> Trending</button>
           <button class="filter-pill"><img src="icon/new.svg" alt="New" class="vote-icon"> New</button>
         </div>
-        <select class="filter-select">
-          <option>All Categories</option>
-          <option>General</option>
-          <option>Help</option>
-          <option>Off Topic</option>
-          <option>Gaming</option>
-          <option>Music</option>
-          <option>Tech</option>
-          <option>News</option>
-        </select>
+        <button type="button" class="btn-login logged-in-only" onclick="document.getElementById('create-post-toggle').checked=true;">Create Post</button>
       </div>
 
       <div id="posts-container"></div>
@@ -205,7 +238,7 @@
   </div>
 
   <script src="javascript/main.js"></script>
-  <script src="javascript/theme-animation.js"></script>
+  <script src="javascript/theme-manager.js"></script>
   <script src="javascript/comments.js"></script>
   <script src="javascript/user-dropdown.js"></script>
   <script src="javascript/voting.js"></script>
@@ -246,7 +279,6 @@
               '<div class="comment-avatar"></div>' +
               '<form class="comment-form">' +
                 '<input type="text" placeholder="Add a comment..." class="comment-input">' +
-                '<button type="submit" class="btn-comment-submit">&#10148;</button>' +
               '</form>' +
             '</div>'
           ;

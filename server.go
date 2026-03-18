@@ -49,13 +49,14 @@ func main() {
 		}
 		http.ServeFile(w, r, "index.html")
 	})
+
 	//users.UserRegister()
 
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
-	mux.Handle("/style.css", http.FileServer(http.Dir(".")))
-	mux.Handle("/animation.js", http.FileServer(http.Dir(".")))
+	mux.Handle("/css/", http.FileServer(http.Dir(".")))
+	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
 
