@@ -1,8 +1,10 @@
 package main
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
+	"forum/post"
 	"log"
 	"net/http"
 	"os"
@@ -33,6 +35,30 @@ func requestLogger(next http.Handler) http.Handler {
 	})
 }
 
+func ResetDatabase() error {
+
+	db, err := sql.Open("sqlite3", "./database/forum.db")
+	if err != nil {
+		return fmt.Errorf("failed to open database: %v", err)
+	}
+	defer db.Close()
+
+	// Multiple statements in one Exec (works with Exec, not Prepare)
+	_, err = db.Exec(`
+        DELETE FROM Post_Categories;
+        DELETE FROM logged_users;
+        DELETE FROM post;
+        DELETE FROM categories;
+    `)
+
+	if err != nil {
+		return fmt.Errorf("failed to reset database: %v", err)
+	}
+
+	log.Println("Database reset successfully.")
+	return nil
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -40,6 +66,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+	ResetDatabase()
 
 	// Serve the main page file that already exists in the project root.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -54,8 +81,10 @@ func main() {
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
-	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("css"))))
-	mux.Handle("/javascript/", http.StripPrefix("/javascript/", http.FileServer(http.Dir("javascript"))))
+	mux.Handle("/css/", http.FileServer(http.Dir(".")))
+	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
+	mux.HandleFunc("/create-post", post.CreatePostHandler)
+	mux.HandleFunc("/api/posts", post.GetPostsHandler)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
 
 	addr := fmt.Sprintf(":%s", port)
