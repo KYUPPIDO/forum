@@ -7,6 +7,9 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
+var Emails []string
+var UserNames []string
+
 func UserRegister(email, username, password string, w http.ResponseWriter,r *http.Request) {
 
 	// Ouvre la DB
