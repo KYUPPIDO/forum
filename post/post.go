@@ -4,9 +4,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
+	"mime/multipart"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
+	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -18,6 +23,32 @@ type PostJSON struct {
 	Author     string   `json:"author"`
 	Date       string   `json:"date"`
 	Categories []string `json:"categories"`
+	Image      string   `json:"image"`
+}
+
+func saveUploadedImage(file multipart.File, fileHeader *multipart.FileHeader) (string, error) {
+	defer file.Close()
+
+	ext := filepath.Ext(fileHeader.Filename)
+	if ext == "" {
+		ext = ".jpg"
+	}
+
+	filename := fmt.Sprintf("post_%d%s", time.Now().UnixNano(), ext)
+	filepath := filepath.Join("uploads", filename)
+
+	out, err := os.Create(filepath)
+	if err != nil {
+		return "", err
+	}
+	defer out.Close()
+
+	_, err = io.Copy(out, file)
+	if err != nil {
+		return "", err
+	}
+
+	return filename, nil
 }
 
 func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
@@ -37,7 +68,8 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 		SELECT p.Post_id, p.Post_title, p.Post_content,
 		       COALESCE(u.username, 'unknown') AS author,
 		       p.created_at,
-		       COALESCE(GROUP_CONCAT(c.name, ','), '') AS categories
+		       COALESCE(GROUP_CONCAT(c.name, ','), '') AS categories,
+		       COALESCE(p.image_path, '') AS image
 		FROM post p
 		LEFT JOIN logged_users u ON p.Creator_id = u.User_id
 		LEFT JOIN Post_Categories pc ON p.Post_id = pc.Post_id
@@ -54,7 +86,7 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var p PostJSON
 		var cats string
-		if err := rows.Scan(&p.ID, &p.Title, &p.Body, &p.Author, &p.Date, &cats); err != nil {
+		if err := rows.Scan(&p.ID, &p.Title, &p.Body, &p.Author, &p.Date, &cats, &p.Image); err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)
 			return
 		}
@@ -78,12 +110,24 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.ParseForm()
+	r.ParseMultipartForm(32 << 20) // 32 MB max upload
 	UserID := "1"
 	title := r.FormValue("title")
 	body := r.FormValue("body")
 	categories := r.Form["categories"]
+	imagePath := ""
 	IDnext := 0
+
+	// Handle image upload if provided
+	imageFile, imageHeader, err := r.FormFile("image")
+	if err == nil && imageFile != nil {
+		imageFilename, err := saveUploadedImage(imageFile, imageHeader)
+		if err == nil {
+			imagePath = imageFilename
+		} else {
+			fmt.Println("Image save error:", err)
+		}
+	}
 
 	//categories ID
 	General := "1"
@@ -126,7 +170,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	defer db.Close()
 
 	// Prépare et exécute l'INSERT
-	stmt, err := db.Prepare("INSERT INTO post(Creator_id, Post_title, Post_content) VALUES(?,?,?)")
+	stmt, err := db.Prepare("INSERT INTO post(Creator_id, Post_title, Post_content, image_path) VALUES(?,?,?,?)")
 	if err != nil {
 		fmt.Println("DB prepare error:", err)
 		http.Error(w, "Database error", 500)
@@ -135,7 +179,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	defer stmt.Close()
 
 	// Exécute l'INSERT
-	_, err = stmt.Exec(UserID, title, body)
+	_, err = stmt.Exec(UserID, title, body, imagePath)
 	if err != nil {
 		fmt.Println("DB exec error:", err)
 		http.Error(w, "Database error", 500)

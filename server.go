@@ -55,6 +55,7 @@ func main() {
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
+	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
 	mux.Handle("/css/", http.FileServer(http.Dir(".")))
 	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
