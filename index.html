@@ -245,15 +245,36 @@
   <script src="javascript/filters.js"></script>
   <script src="javascript/auth-modal.js"></script>
   <script>
-    function renderPosts(posts) {
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderPosts(posts, commentsByPost) {
       const container = document.getElementById('posts-container');
       if (!container) return;
 
       container.innerHTML = '';
 
       posts.forEach(function(post) {
+        const comments = commentsByPost[String(post.id)] || [];
+        const commentsHTML = comments.map(function(comment) {
+          return '<div class="comment">' +
+            '<div class="comment-header">' +
+              '<div class="comment-avatar"></div>' +
+              '<span class="comment-author">' + escapeHtml(comment.author || 'unknown') + '</span>' +
+              '<span class="comment-time">&middot; ' + escapeHtml(comment.date || '') + '</span>' +
+            '</div>' +
+            '<p class="comment-body">' + escapeHtml(comment.content || '') + '</p>' +
+          '</div>';
+        }).join('');
+
         const categories = (post.categories || []).map(function(c) {
-          return '<span class="post-cat">' + c + '</span>';
+          return '<span class="post-cat">' + escapeHtml(c) + '</span>';
         }).join('');
 
         const card = document.createElement('div');
@@ -261,36 +282,58 @@
         card.innerHTML =
           '<div class="post-header">' +
             '<div class="avatar"></div>' +
-            '<span class="post-author">' + (post.author || 'unknown') + '</span>' +
-            '<span class="post-time">&middot; ' + (post.date || '') + '</span>' +
+            '<span class="post-author">' + escapeHtml(post.author || 'unknown') + '</span>' +
+            '<span class="post-time">&middot; ' + escapeHtml(post.date || '') + '</span>' +
             '<div class="post-categories">' + categories + '</div>' +
           '</div>' +
-          '<h3>' + (post.title || '') + '</h3>' +
-            '<p class="post-body">' + (post.body || '') + '</p>' +
-            '<div class="post-actions">' +
-          '<div class="vote-group">' +
-            '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
-            '<span class="vote-count">6.7k</span>' +
-            '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
+          '<h3>' + escapeHtml(post.title || '') + '</h3>' +
+          '<p class="post-body">' + escapeHtml(post.body || '') + '</p>' +
+          '<div class="post-actions">' +
+            '<div class="vote-group">' +
+              '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
+              '<span class="vote-count">6.7k</span>' +
+              '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
+            '</div>' +
+            '<button class="action-btn comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (' + comments.length + ')</button>' +
           '</div>' +
-            '<button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 1.4k</button>' +
-        '</div>' +
-             '<div class="add-comment logged-in-only">' +
+          '<div class="comments-section">' +
+            '<div class="comments-list">' + commentsHTML + '</div>' +
+            '<div class="add-comment logged-in-only">' +
               '<div class="comment-avatar"></div>' +
-              '<form class="comment-form">' +
-                '<input type="text" placeholder="Add a comment..." class="comment-input">' +
+              '<form class="comment-form" method="POST" action="/create-comment">' +
+                '<input type="hidden" name="post_id" value="' + escapeHtml(post.id) + '">' +
+                '<input name="content" type="text" placeholder="Add a comment..." class="comment-input" required>' +
+                '<button type="submit" class="btn-comment-submit">&#10148;</button>' +
               '</form>' +
-            '</div>'
-          ;
+            '</div>' +
+          '</div>';
 
         container.appendChild(card);
       });
+
+      if (typeof initComments === 'function') initComments();
+    }
+
+    function groupCommentsByPost(comments) {
+      return (comments || []).reduce(function(acc, comment) {
+        const key = String(comment.post_id);
+        if (!acc[key]) acc[key] = [];
+        acc[key].push(comment);
+        return acc;
+      }, {});
     }
 
     function loadPosts() {
-      fetch('/api/posts')
-        .then(function(res) { return res.json(); })
-        .then(function(data) { renderPosts(data); })
+      Promise.all([
+        fetch('/api/posts').then(function(res) { return res.json(); }),
+        fetch('/api/comments').then(function(res) { return res.json(); })
+      ])
+        .then(function(results) {
+          const posts = results[0] || [];
+          const comments = results[1] || [];
+          const commentsByPost = groupCommentsByPost(comments);
+          renderPosts(posts, commentsByPost);
+        })
         .catch(function() {});
     }
 

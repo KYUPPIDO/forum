@@ -90,6 +90,8 @@
   color: var(--text-primary);
   margin-bottom: var(--space-sm);
   line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .post-body {
@@ -97,6 +99,8 @@
   color: var(--text-muted);
   line-height: 1.6;
   margin-bottom: var(--space-sm);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .post-image {
@@ -213,6 +217,8 @@
   color: var(--text-primary);
   line-height: 1.5;
   margin-left: 30px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .comment-actions {
