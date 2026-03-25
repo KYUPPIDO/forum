@@ -46,9 +46,9 @@ func ResetDatabase() error {
 	// Multiple statements in one Exec (works with Exec, not Prepare)
 	_, err = db.Exec(`
         DELETE FROM Post_Categories;
-        DELETE FROM logged_users;
+        DELETE FROM users;
         DELETE FROM post;
-        DELETE FROM categories;
+		DELETE FROM Comments;
     `)
 
 	if err != nil {
