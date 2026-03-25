@@ -55,7 +55,7 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(GROUP_CONCAT(c.name, ','), '') AS categories,
 		       p.img
 		FROM post p
-		LEFT JOIN logged_users u ON p.Creator_id = u.User_id
+		LEFT JOIN users u ON p.Creator_id = u.User_id
 		LEFT JOIN Post_Categories pc ON p.Post_id = pc.Post_id
 		LEFT JOIN categories c ON pc.Cat_id = c.ID
 		GROUP BY p.Post_id

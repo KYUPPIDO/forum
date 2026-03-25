@@ -39,7 +39,7 @@ func GetCommentsHandler(w http.ResponseWriter, r *http.Request) {
 			       COALESCE(u.username, 'unknown') AS author,
 			       c.created_at
 			FROM Comments c
-			LEFT JOIN logged_users u ON c.Creator_id = u.User_id
+			LEFT JOIN users u ON c.Creator_id = u.User_id
 			WHERE c.Linked_post = ?
 			ORDER BY c.Comment_id DESC`, postID)
 	} else {
@@ -48,7 +48,7 @@ func GetCommentsHandler(w http.ResponseWriter, r *http.Request) {
 			       COALESCE(u.username, 'unknown') AS author,
 			       c.created_at
 			FROM Comments c
-			LEFT JOIN logged_users u ON c.Creator_id = u.User_id
+			LEFT JOIN users u ON c.Creator_id = u.User_id
 			ORDER BY c.Comment_id DESC`)
 	}
 	if err != nil {

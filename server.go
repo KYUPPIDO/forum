@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"forum/handlers"
 	"forum/post"
 	"log"
 	"net/http"
@@ -11,7 +12,6 @@ import (
 	"syscall"
 	"time"
 	//"forum/users"
-	"forum/handlers"
 )
 
 type loggingResponseWriter struct {
@@ -89,6 +89,7 @@ func main() {
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
+	mux.HandleFunc("/register", handlers.RegisterHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
