@@ -49,6 +49,7 @@ func ResetDatabase() error {
         DELETE FROM users;
         DELETE FROM post;
 		DELETE FROM Comments;
+		UPDATE sqlite_sequence SET seq = 0 WHERE name IN ('users', 'post', 'Comments', 'Post_Categories');
     `)
 
 	if err != nil {
