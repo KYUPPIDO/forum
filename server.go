@@ -76,16 +76,19 @@ func main() {
 		}
 		http.ServeFile(w, r, "index.html")
 	})
+
 	//users.UserRegister()
 
 	// Static assets.
 	mux.Handle("/icon/", http.StripPrefix("/icon/", http.FileServer(http.Dir("icon"))))
 	mux.Handle("/database/", http.StripPrefix("/database/", http.FileServer(http.Dir("database"))))
+	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
 	mux.Handle("/css/", http.FileServer(http.Dir(".")))
 	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
-	mux.HandleFunc("/register", handlers.RegisterHandler)
+	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
+	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)

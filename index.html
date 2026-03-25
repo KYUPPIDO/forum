@@ -2,11 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="icon/usergroup.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Forum</title>
   <link rel="stylesheet" href="css/main.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/2.0.2/anime.min.js"></script>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme && savedTheme !== 'light') {
+          document.documentElement.classList.add(savedTheme);
+      }
+    })();
+  </script>
 </head>
 <body class="loading">
 
@@ -74,16 +83,55 @@
     </div>
   </div>
 
+  <!-- Theme Modal -->
+  <input type="checkbox" id="theme-modal-toggle" class="modal-toggle">
+  <div class="modal-overlay" id="theme-overlay">
+    <div class="modal">
+      <label for="theme-modal-toggle" class="modal-close">&times;</label>
+      <h2>Select Theme</h2>
+      <p class="modal-subtitle">Customize your forum appearance</p>
+      <div class="theme-options-grid">
+        <div class="theme-option-card" data-theme="light">
+          <div class="theme-preview-box light-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Light Mode</span>
+        </div>
+        <div class="theme-option-card" data-theme="dark">
+          <div class="theme-preview-box dark-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Dark Mode</span>
+        </div>
+        <div class="theme-option-card" data-theme="lush">
+          <div class="theme-preview-box lush-preview">
+            <div class="preview-nav"></div>
+            <div class="preview-content">
+              <div class="preview-line"></div>
+              <div class="preview-line short"></div>
+            </div>
+          </div>
+          <span>Lush Forest</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== NAVBAR ===== -->
   <nav class="navbar">
     <span class="logo">forum</span>
-    <input class="search-bar" type="text" placeholder="Search anything...">
+
     <div class="nav-right">
-      <!-- Animated theme toggle -->
-      <div class="theme-button-wrapper">
-        <div class="theme-button">
-          <div class="theme-text">&#9789; Dark</div>
-        </div>
+      <div class="nav-auth">
+        <label for="theme-modal-toggle" class="btn-login" style="margin-right: 15px;">Themes</label>
       </div>
 
       <!-- Logged-out state -->
@@ -142,13 +190,7 @@
     <!-- ===== MAIN FEED ===== -->
     <main class="feed">
 
-      <!-- Create post box (visible when logged in) -->
-      <div class="create-post-box" id="create-post-box">
-        <div class="create-post-header">
-          <div class="avatar"></div>
-          <label for="create-post-toggle" class="create-post-input">Create a post...</label>
-        </div>
-      </div>
+
 
       <!-- Expanded create post form (hidden by default) -->
       <input type="checkbox" id="create-post-toggle" class="modal-toggle">
@@ -157,7 +199,7 @@
           <label for="create-post-toggle" class="modal-close">&times;</label>
           <h2>Create Post</h2>
           <p class="modal-subtitle">Share something useful with the forum.</p>
-          <form class="create-post-form" method="POST" action="/create-post">
+          <form class="create-post-form" method="POST" action="/create-post" enctype="multipart/form-data">
             <div class="form-group">
               <label for="post-title">Title</label>
               <input type="text" id="post-title" name="title" placeholder="An interesting title" required>
@@ -166,6 +208,11 @@
             <div class="form-group">
               <label for="post-body">Body</label>
               <textarea id="post-body" name="body" rows="6" placeholder="What are your thoughts?"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="post-image">Image (optional)</label>
+              <input type="file" id="post-image" name="image" accept="image/*">
             </div>
 
             <div class="form-group">
@@ -192,16 +239,7 @@
           <button class="filter-pill active"><img src="icon/trending.svg" alt="Trending" class="vote-icon"> Trending</button>
           <button class="filter-pill"><img src="icon/new.svg" alt="New" class="vote-icon"> New</button>
         </div>
-        <select class="filter-select">
-          <option>All Categories</option>
-          <option>General</option>
-          <option>Help</option>
-          <option>Off Topic</option>
-          <option>Gaming</option>
-          <option>Music</option>
-          <option>Tech</option>
-          <option>News</option>
-        </select>
+        <button type="button" class="btn-login logged-in-only" onclick="document.getElementById('create-post-toggle').checked=true;">Create Post</button>
       </div>
 
       <div id="posts-container"></div>
@@ -212,22 +250,43 @@
   </div>
 
   <script src="javascript/main.js"></script>
-  <script src="javascript/theme-animation.js"></script>
+  <script src="javascript/theme-manager.js"></script>
   <script src="javascript/comments.js"></script>
   <script src="javascript/user-dropdown.js"></script>
   <script src="javascript/voting.js"></script>
   <script src="javascript/filters.js"></script>
   <script src="javascript/auth-modal.js"></script>
   <script>
-    function renderPosts(posts) {
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderPosts(posts, commentsByPost) {
       const container = document.getElementById('posts-container');
       if (!container) return;
 
       container.innerHTML = '';
 
       posts.forEach(function(post) {
+        const comments = commentsByPost[String(post.id)] || [];
+        const commentsHTML = comments.map(function(comment) {
+          return '<div class="comment">' +
+            '<div class="comment-header">' +
+              '<div class="comment-avatar"></div>' +
+              '<span class="comment-author">' + escapeHtml(comment.author || 'unknown') + '</span>' +
+              '<span class="comment-time">&middot; ' + escapeHtml(comment.date || '') + '</span>' +
+            '</div>' +
+            '<p class="comment-body">' + escapeHtml(comment.content || '') + '</p>' +
+          '</div>';
+        }).join('');
+
         const categories = (post.categories || []).map(function(c) {
-          return '<span class="post-cat">' + c + '</span>';
+          return '<span class="post-cat">' + escapeHtml(c) + '</span>';
         }).join('');
 
         const card = document.createElement('div');
@@ -235,37 +294,59 @@
         card.innerHTML =
           '<div class="post-header">' +
             '<div class="avatar"></div>' +
-            '<span class="post-author">' + (post.author || 'unknown') + '</span>' +
-            '<span class="post-time">&middot; ' + (post.date || '') + '</span>' +
+            '<span class="post-author">' + escapeHtml(post.author || 'unknown') + '</span>' +
+            '<span class="post-time">&middot; ' + escapeHtml(post.date || '') + '</span>' +
             '<div class="post-categories">' + categories + '</div>' +
           '</div>' +
-          '<h3>' + (post.title || '') + '</h3>' +
-            '<p class="post-body">' + (post.body || '') + '</p>' +
-            '<div class="post-actions">' +
-          '<div class="vote-group">' +
-            '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
-            '<span class="vote-count">6.7k</span>' +
-            '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
+          '<h3>' + escapeHtml(post.title || '') + '</h3>' +
+          '<p class="post-body">' + escapeHtml(post.body || '') + '</p>' +
+          (post.image ? '<img class="post-image" src="/uploads/' + escapeHtml(post.image) + '" alt="Post image">' : '') +
+          '<div class="post-actions">' +
+            '<div class="vote-group">' +
+              '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
+              '<span class="vote-count">6.7k</span>' +
+              '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
+            '</div>' +
+            '<button class="action-btn comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (' + comments.length + ')</button>' +
           '</div>' +
-            '<button class="action-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> 1.4k</button>' +
-        '</div>' +
-             '<div class="add-comment logged-in-only">' +
+          '<div class="comments-section">' +
+            '<div class="comments-list">' + commentsHTML + '</div>' +
+            '<div class="add-comment logged-in-only">' +
               '<div class="comment-avatar"></div>' +
-              '<form class="comment-form">' +
-                '<input type="text" placeholder="Add a comment..." class="comment-input">' +
+              '<form class="comment-form" method="POST" action="/create-comment">' +
+                '<input type="hidden" name="post_id" value="' + escapeHtml(post.id) + '">' +
+                '<input name="content" type="text" placeholder="Add a comment..." class="comment-input" required>' +
                 '<button type="submit" class="btn-comment-submit">&#10148;</button>' +
               '</form>' +
-            '</div>'
-          ;
+            '</div>' +
+          '</div>';
 
         container.appendChild(card);
       });
+
+      if (typeof initComments === 'function') initComments();
+    }
+
+    function groupCommentsByPost(comments) {
+      return (comments || []).reduce(function(acc, comment) {
+        const key = String(comment.post_id);
+        if (!acc[key]) acc[key] = [];
+        acc[key].push(comment);
+        return acc;
+      }, {});
     }
 
     function loadPosts() {
-      fetch('/api/posts')
-        .then(function(res) { return res.json(); })
-        .then(function(data) { renderPosts(data); })
+      Promise.all([
+        fetch('/api/posts').then(function(res) { return res.json(); }),
+        fetch('/api/comments').then(function(res) { return res.json(); })
+      ])
+        .then(function(results) {
+          const posts = results[0] || [];
+          const comments = results[1] || [];
+          const commentsByPost = groupCommentsByPost(comments);
+          renderPosts(posts, commentsByPost);
+        })
         .catch(function() {});
     }
 

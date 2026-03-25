@@ -1,5 +1,15 @@
 var themeAnimating = false;
 
+// Restore theme from localStorage on page load
+document.addEventListener('DOMContentLoaded', function() {
+    var savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+    } else {
+        document.body.classList.remove('dark');
+    }
+});
+
 function initTheme() {
     $(".theme-button").click(playThemeAnim);
     $(".theme-text").click(playThemeAnim);
@@ -40,6 +50,8 @@ function playThemeAnim() {
                             // Toggle theme
                             document.body.classList.toggle('dark');
                             var isDark = document.body.classList.contains('dark');
+                            // Save theme state to localStorage
+                            localStorage.setItem('theme', isDark ? 'dark' : 'light');
                             textEl.innerHTML = isDark ? '&#9788; Light' : '&#9789; Dark';
                             textEl.style.opacity = '0';
 
