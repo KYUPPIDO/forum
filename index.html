@@ -265,6 +265,15 @@
 
       container.innerHTML = '';
 
+      function resolvePostImageSrc(imageValue) {
+        if (!imageValue) return '';
+        // API currently returns images as data URIs, but keep a fallback for filename-based storage.
+        if (imageValue.indexOf('data:') === 0 || imageValue.indexOf('http://') === 0 || imageValue.indexOf('https://') === 0 || imageValue.indexOf('/') === 0) {
+          return imageValue;
+        }
+        return '/uploads/' + imageValue;
+      }
+
       posts.forEach(function(post) {
         const comments = commentsByPost[String(post.id)] || [];
         const commentsHTML = comments.map(function(comment) {
@@ -293,7 +302,7 @@
           '</div>' +
           '<h3>' + escapeHtml(post.title || '') + '</h3>' +
           '<p class="post-body">' + escapeHtml(post.body || '') + '</p>' +
-          (post.image ? '<img class="post-image" src="/uploads/' + escapeHtml(post.image) + '" alt="Post image">' : '') +
+          (post.image ? '<img class="post-image" src="' + escapeHtml(resolvePostImageSrc(post.image)) + '" alt="Post image">' : '') +
           '<div class="post-actions">' +
             '<div class="vote-group">' +
               '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
