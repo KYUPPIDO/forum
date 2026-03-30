@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"forum/handlers"
 	"forum/post"
+	"forum/voting"
 	"log"
 	"net/http"
 	"os"
@@ -67,13 +68,8 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	ResetDatabase()
-
-	// Serve the main page file that already exists in the project root.
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
+		Database.OpenConn()
+		defer Database.CloseConn()
 		}
 		http.ServeFile(w, r, "index.html")
 	})
@@ -88,8 +84,12 @@ func main() {
 	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
+	voting.SetDB(Database.Conn)
+
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
+	mux.HandleFunc("/like", voting.HandleLike)
+	mux.HandleFunc("/dislike", voting.HandleDislike)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
 
 	addr := fmt.Sprintf(":%s", port)
