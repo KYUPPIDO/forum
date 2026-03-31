@@ -7,9 +7,10 @@ import (
 	"forum/users"
 )
 
-func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Print("a")
+var Emails []string
+var UserNames []string
 
+func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "POST" {
 
 		email := r.FormValue("email")
@@ -22,7 +23,33 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		for _,Email := range Emails {
+			if email == Email {
+
+				return
+			}
+		}
+
+		for _,User := range UserNames {
+			if username == User {
+
+				return
+			}
+		}
+
+		Emails = append(Emails, email)
+		UserNames = append(UserNames, username)
+
 		users.UserRegister(email,username,password1,w,r)
 		log.Print(w, "Account created for %s", username)
+	}
+}
+
+func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == "POST" {
+		usernameNemail := r.FormValue("emailNusername")
+		logpassword := r.FormValue("password")
+
+
 	}
 }

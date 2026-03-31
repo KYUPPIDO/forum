@@ -29,18 +29,22 @@
       <label for="login-modal-toggle" class="modal-close">&times;</label>
       <h2>Log In</h2>
       <p class="modal-subtitle">Welcome back to the forum</p>
-      <form class="auth-form">
+      <form class="auth-form" method="POST" action="/login">
+
         <div class="form-group">
           <label for="login-email">Email or Username</label>
-          <input type="text" id="login-email" placeholder="Enter your email or username" required>
+          <input type="text" id="login-email" name="emailNusername" placeholder="Enter your email or username" required>
         </div>
+
         <div class="form-group">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" placeholder="Password" required>
+          <input type="password" id="login-password" name="password" placeholder="Password" required>
         </div>
+
         <div class="form-error" id="login-error">Invalid email or password</div>
         <button type="submit" class="btn-submit">Log In</button>
       </form>
+
       <p class="auth-switch">New here? <label for="login-modal-toggle" class="link-switch" id="switch-to-register">Sign Up</label></p>
     </div>
   </div>
@@ -55,6 +59,7 @@
       <h2>Sign Up</h2>
       <p class="modal-subtitle">Join the conversation</p>
       <form class="auth-form" method="POST" action="/register">
+
         <div class="form-group">
           <label for="register-email">Email</label>
           <input type="email" id="register-email" name="email" placeholder="you@example.com" required>
