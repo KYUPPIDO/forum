@@ -124,7 +124,11 @@ func main() {
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
+<<<<<<< HEAD
 	mux.HandleFunc("/login", handlers.LoginHandler)
+=======
+	mux.HandleFunc("/register", handlers.LoginHandler)
+>>>>>>> 8912480 (feat: login init)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
