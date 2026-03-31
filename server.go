@@ -68,8 +68,13 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-		Database.OpenConn()
-		defer Database.CloseConn()
+	ResetDatabase()
+
+	// Serve the main page file that already exists in the project root.
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
 		}
 		http.ServeFile(w, r, "index.html")
 	})
@@ -84,8 +89,6 @@ func main() {
 	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
-	voting.SetDB(Database.Conn)
-
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
 	mux.HandleFunc("/like", voting.HandleLike)

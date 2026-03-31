@@ -11,8 +11,6 @@ type DB struct {
 	Conn *sql.DB
 }
 
-var Database DB
-
 func (db *DB) OpenConn() {
 	conn, err := sql.Open("sqlite3", "./database/forum.db")
 	if err != nil {

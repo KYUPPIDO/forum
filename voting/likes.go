@@ -2,6 +2,7 @@ package voting
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -10,6 +11,10 @@ import (
 type Like struct {
 	postID int
 	userID int
+}
+
+type LikeResponse struct {
+	Count int `json:"count"`
 }
 
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
@@ -49,4 +54,15 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 
 	}
 
+	// Get the current like count for the post
+	var count int
+	err := db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ?", postID).Scan(&count)
+	if err != nil {
+		http.Error(w, "Failed to get like count", http.StatusInternalServerError)
+		return
+	}
+
+	// Send back the count as JSON
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(LikeResponse{Count: count})
 }
