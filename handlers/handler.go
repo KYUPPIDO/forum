@@ -50,6 +50,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		usernameNemail := r.FormValue("emailNusername")
 		logpassword := r.FormValue("password")
 
+		for _,verif := range Emails {
+			if verif == usernameNemail {
+				users.UserLogin(usernameNemail,logpassword,w,r)
+			}
+		}
+		for _,verif := range UserNames {
+			if verif == usernameNemail {
+				users.UserLogin(usernameNemail,logpassword,w,r)
+			}
+		}
+		
 
 	}
 }
