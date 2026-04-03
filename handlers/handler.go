@@ -45,6 +45,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	username := ""
+	email := ""
+	ver := false
 	if r.Method == "POST" {
 		usernameNemail := r.FormValue("emailNusername")
 		logpassword := r.FormValue("password")
@@ -55,20 +58,33 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 >>>>>>> 8977634 (feat: login func)
 		for _,verif := range Emails {
 			if verif == usernameNemail {
-				users.UserLogin(usernameNemail,logpassword,w,r)
+				username = usernameNemail
+				ver = true
 			}
 		}
 		for _,verif := range UserNames {
 			if verif == usernameNemail {
-				users.UserLogin(usernameNemail,logpassword,w,r)
+				email = usernameNemail
+				ver = true
 			}
 		}
+<<<<<<< HEAD
 		
 <<<<<<< HEAD
 =======
 >>>>>>> 8912480 (feat: login init)
 =======
 >>>>>>> 8977634 (feat: login func)
+=======
+		if ver && username != "" {
+			users.UserLoginU(usernameNemail,logpassword,w,r)
+		} else if ver && email != ""{
+			users.UserLoginE(usernameNemail,logpassword,w,r)
+		} else {
+			
+			return
+		}
+>>>>>>> ca69f43 (feat: login without cookies)
 
 	}
 }
