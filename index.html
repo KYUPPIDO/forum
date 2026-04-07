@@ -311,7 +311,7 @@
           '<p class="post-body">' + escapeHtml(post.body || '') + '</p>' +
           (post.image ? '<img class="post-image" src="' + escapeHtml(resolvePostImageSrc(post.image)) + '" alt="Post image">' : '') +
           '<div class="post-actions">' +
-            '<div class="vote-group">' +
+            '<div class="vote-group" data-post-id="' + post.id + '">' +
               '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
               '<span class="vote-count">0</span>' +
               '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
@@ -355,6 +355,7 @@
           const comments = results[1] || [];
           const commentsByPost = groupCommentsByPost(comments);
           renderPosts(posts, commentsByPost);
+          if (typeof initVoting === 'function') initVoting();
         })
         .catch(function() {});
     }

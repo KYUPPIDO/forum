@@ -1,13 +1,29 @@
 function initVoting() {
     $(document).on("click", ".vote-btn.upvote", handleUpvote);
     $(document).on("click", ".vote-btn.downvote", handleDownvote);
+    loadVoteCounts();
+}
+
+function loadVoteCounts() {
+    // Load like and dislike counts for all posts
+    document.querySelectorAll('.vote-group').forEach(function(group) {
+        var postID = group.getAttribute('data-post-id');
+        if (postID) {
+            // Fetch like count
+            fetch('/like?post_id=' + postID)
+                .then(response => response.json())
+                .then(data => {
+                    group.querySelector('.vote-count').textContent = data.count;
+                })
+                .catch(err => console.error('Error loading like count:', err));
+        }
+    });
 }
 
 function handleUpvote() {
     var group = $(this).closest('.vote-group');
     var postID = group.data('post-id');
     var userID = localStorage.getItem('user_id');
-    
     
     var wasVoted = $(this).hasClass('voted');
     group.find('.vote-btn').removeClass('voted');
@@ -29,7 +45,6 @@ function handleDownvote() {
     var group = $(this).closest('.vote-group');
     var postID = group.data('post-id');
     var userID = localStorage.getItem('user_id');
-    
     
     var wasVoted = $(this).hasClass('voted');
     group.find('.vote-btn').removeClass('voted');
