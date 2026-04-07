@@ -2,9 +2,9 @@ package handlers
 
 import (
 	"fmt"
+	"forum/users"
 	"log"
 	"net/http"
-	"forum/users"
 )
 
 var Emails []string
@@ -45,7 +45,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		users.UserRegister(email,username,password1,w,r)
+		users.UserRegister(email, username, password1, w, r)
 		log.Print(w, "Account created for %s", username)
 	}
 }
