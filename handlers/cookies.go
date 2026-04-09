@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"database/sql"
+	"encoding/base64"
 	"encoding/gob"
 	"log"
 	"net/http"
@@ -73,4 +74,36 @@ func setCookieHandler(w http.ResponseWriter, r *http.Request) {
 
 	// status du cookie
 	w.Write([]byte("cookie set!"))
+}
+
+func Write(w http.ResponseWriter, cookie http.Cookie) error {
+	// Encode the cookie value using base64.
+	cookie.Value = base64.URLEncoding.EncodeToString([]byte(cookie.Value))
+
+	// Check the total length of the cookie contents.
+	if len(cookie.String()) > 4096 {
+		return bytes.ErrTooLarge
+	}
+
+	// Write the cookie
+	http.SetCookie(w, &cookie)
+
+	return nil
+}
+
+func Read(r *http.Request, name string) (string, error) {
+	// Read the cookie
+	cookie, err := r.Cookie(name)
+	if err != nil {
+		return "", err
+	}
+
+	// Decode the base64-encoded cookie value. return err if not encoded properly
+	value, err := base64.URLEncoding.DecodeString(cookie.Value)
+	if err != nil {
+		return "", err
+	}
+
+	// Return the decoded cookie value.
+	return string(value), nil
 }
