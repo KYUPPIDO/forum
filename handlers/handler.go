@@ -49,3 +49,35 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		log.Print(w, "Account created for %s", username)
 	}
 }
+
+func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	username := ""
+	email := ""
+	ver := false
+	if r.Method == "POST" {
+		usernameNemail := r.FormValue("emailNusername")
+		logpassword := r.FormValue("password")
+
+		for _,verif := range Emails {
+			if verif == usernameNemail {
+				username = usernameNemail
+				ver = true
+			}
+		}
+		for _,verif := range UserNames {
+			if verif == usernameNemail {
+				email = usernameNemail
+				ver = true
+			}
+		}
+		if ver && username != "" {
+			users.UserLoginU(usernameNemail,logpassword,w,r)
+		} else if ver && email != ""{
+			users.UserLoginE(usernameNemail,logpassword,w,r)
+		} else {
+			
+			return
+		}
+
+	}
+}
