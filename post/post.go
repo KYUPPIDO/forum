@@ -2,13 +2,13 @@ package post
 
 import (
 	"database/sql"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -53,11 +53,15 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(u.username, 'unknown') AS author,
 		       p.created_at,
 		       COALESCE(GROUP_CONCAT(c.name, ','), '') AS categories,
-		       p.img
+		       CASE WHEN pi.post_id IS NOT NULL
+		            THEN '/api/post-image?post_id=' || p.Post_id
+		            ELSE ''
+		       END AS image_url
 		FROM post p
 		LEFT JOIN users u ON p.Creator_id = u.User_id
 		LEFT JOIN Post_Categories pc ON p.Post_id = pc.Post_id
 		LEFT JOIN categories c ON pc.Cat_id = c.ID
+		LEFT JOIN post_images pi ON p.Post_id = pi.post_id
 		GROUP BY p.Post_id
 		ORDER BY p.Post_id DESC`)
 	if err != nil {
@@ -70,8 +74,7 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var p PostJSON
 		var cats string
-		var imgBlob []byte
-		if err := rows.Scan(&p.ID, &p.Title, &p.Body, &p.Author, &p.Date, &cats, &imgBlob); err != nil {
+		if err := rows.Scan(&p.ID, &p.Title, &p.Body, &p.Author, &p.Date, &cats, &p.Image); err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)
 			return
 		}
@@ -79,11 +82,6 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 			p.Categories = strings.Split(cats, ",")
 		} else {
 			p.Categories = []string{}
-		}
-		// Convert image blob to base64 if not nil
-		if len(imgBlob) > 0 {
-			mime := http.DetectContentType(imgBlob)
-			p.Image = "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(imgBlob)
 		}
 		posts = append(posts, p)
 	}
@@ -108,7 +106,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	title := r.FormValue("title")
 	body := r.FormValue("body")
 	categories := r.Form["categories"]
-	IDnext := 0
 	var imageBlob []byte
 
 	// Read image file if provided
@@ -179,8 +176,16 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer db.Close()
 
-	// Prépare et exécute l'INSERT with image blob
-	stmt, err := db.Prepare("INSERT INTO post(Creator_id, Post_title, Post_content, img) VALUES(?,?,?,?)")
+	tx, err := db.Begin()
+	if err != nil {
+		fmt.Println("DB begin error:", err)
+		http.Error(w, "Database error", 500)
+		return
+	}
+	defer tx.Rollback()
+
+	// Prépare et exécute l'INSERT du post (sans image)
+	stmt, err := tx.Prepare("INSERT INTO post(Creator_id, Post_title, Post_content) VALUES(?,?,?)")
 	if err != nil {
 		fmt.Println("DB prepare error:", err)
 		http.Error(w, "Database error", 500)
@@ -188,24 +193,40 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	// Exécute l'INSERT - imageBlob can be nil if no image uploaded
-	_, err = stmt.Exec(UserID, title, body, imageBlob)
+	result, err := stmt.Exec(UserID, title, body)
 	if err != nil {
 		fmt.Println("DB exec error:", err)
 		http.Error(w, "Database error", 500)
 		return
 	}
 
-	// Récupère le dernier Post_id depuis sqlite_sequence
-	err = db.QueryRow("SELECT seq FROM sqlite_sequence WHERE name='post'").Scan(&IDnext)
+	postID, err := result.LastInsertId()
 	if err != nil {
-		fmt.Println("DB select seq error:", err)
+		fmt.Println("DB last insert id error:", err)
 		http.Error(w, "Database error", 500)
 		return
 	}
 
+	if len(imageBlob) > 0 {
+		mime := http.DetectContentType(imageBlob)
+		stmtImg, err := tx.Prepare("INSERT INTO post_images(post_id, mime_type, image_data) VALUES(?,?,?)")
+		if err != nil {
+			fmt.Println("DB prepare image error:", err)
+			http.Error(w, "Database error", 500)
+			return
+		}
+		defer stmtImg.Close()
+
+		_, err = stmtImg.Exec(postID, mime, imageBlob)
+		if err != nil {
+			fmt.Println("DB exec image error:", err)
+			http.Error(w, "Database error", 500)
+			return
+		}
+	}
+
 	// Prépare et exécute l'INSERT dans Post_Categorie
-	stmt2, err := db.Prepare("INSERT INTO Post_Categories(Cat_id, Post_id) VALUES(?,?)")
+	stmt2, err := tx.Prepare("INSERT INTO Post_Categories(Cat_id, Post_id) VALUES(?,?)")
 	if err != nil {
 		fmt.Println("DB prepare error:", err)
 		http.Error(w, "Database error", 500)
@@ -214,12 +235,18 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	defer stmt2.Close()
 
 	for _, catID := range Cat_ID {
-		_, err = stmt2.Exec(catID, IDnext)
+		_, err = stmt2.Exec(catID, postID)
 		if err != nil {
 			fmt.Println("DB exec error:", err)
 			http.Error(w, "Database error", 500)
 			return
 		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		fmt.Println("DB commit error:", err)
+		http.Error(w, "Database error", 500)
+		return
 	}
 
 	//log
@@ -231,6 +258,51 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		log.Print("image size:", len(imageBlob))
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func GetPostImageHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	postID := r.URL.Query().Get("post_id")
+	if postID == "" {
+		http.Error(w, "Missing post_id", http.StatusBadRequest)
+		return
+	}
+
+	if _, err := strconv.Atoi(postID); err != nil {
+		http.Error(w, "Invalid post_id", http.StatusBadRequest)
+		return
+	}
+
+	db, err := sql.Open("sqlite3", forumDSN)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	defer db.Close()
+
+	var mimeType string
+	var imageData []byte
+	err = db.QueryRow("SELECT mime_type, image_data FROM post_images WHERE post_id = ?", postID).Scan(&mimeType, &imageData)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	if mimeType == "" {
+		mimeType = http.DetectContentType(imageData)
+	}
+
+	w.Header().Set("Content-Type", mimeType)
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write(imageData)
 }
 
 /*
