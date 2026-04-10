@@ -45,6 +45,7 @@ func ResetDatabase() error {
 
 	// Multiple statements in one Exec (works with Exec, not Prepare)
 	_, err = db.Exec(`
+	DELETE FROM post_images;
         DELETE FROM Post_Categories;
         DELETE FROM users;
         DELETE FROM post;
@@ -60,6 +61,34 @@ func ResetDatabase() error {
 	return nil
 }
 
+func EnsureImageStorage() error {
+	db, err := sql.Open("sqlite3", "./database/forum.db")
+	if err != nil {
+		return fmt.Errorf("failed to open database: %v", err)
+	}
+	defer db.Close()
+
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS post_images (
+			post_id INTEGER NOT NULL PRIMARY KEY,
+			mime_type TEXT NOT NULL DEFAULT '',
+			image_data BLOB NOT NULL,
+			created_at TEXT NOT NULL DEFAULT (date('now')),
+			FOREIGN KEY(post_id) REFERENCES post(Post_id) ON DELETE CASCADE
+		);
+
+		INSERT OR IGNORE INTO post_images(post_id, mime_type, image_data)
+		SELECT Post_id, '', img
+		FROM post
+		WHERE img IS NOT NULL AND length(img) > 0;
+	`)
+	if err != nil {
+		return fmt.Errorf("failed to initialize image storage: %v", err)
+	}
+
+	return nil
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -67,6 +96,9 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+	if err := EnsureImageStorage(); err != nil {
+		log.Fatalf("database init failed: %v", err)
+	}
 	ResetDatabase()
 
 	// Serve the main page file that already exists in the project root.
@@ -88,10 +120,11 @@ func main() {
 	mux.Handle("/javascript/", http.FileServer(http.Dir(".")))
 	mux.HandleFunc("/create-post", post.CreatePostHandler)
 	mux.HandleFunc("/api/posts", post.GetPostsHandler)
+	mux.HandleFunc("/api/post-image", post.GetPostImageHandler)
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
-	mux.HandleFunc("/register", handlers.LoginHandler)
+	mux.HandleFunc("/login", handlers.LoginHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
