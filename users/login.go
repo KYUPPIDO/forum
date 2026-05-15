@@ -59,7 +59,7 @@ func UserLoginE(name, logpassword string, w http.ResponseWriter, r *http.Request
 func getCookieHandler(w http.ResponseWriter, r *http.Request) {
 	// Use the Read() function to retrieve the cookie value, additionally
 	// checking for the ErrInvalidValue error and handling it as necessary.
-	value, err := handlers.Read(r, "exampleCookie")
+	value, err := cookies.Read(r, "exampleCookie")
 	if err != nil {
 		switch {
 		case errors.Is(err, http.ErrNoCookie):
