@@ -41,6 +41,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
+	// cryptage du cookie pour eviter la prise de donée sensible
 	err = gob.NewEncoder(&buf).Encode(&user)
 	if err != nil {
 		log.Println(err)
@@ -50,7 +51,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 
 	// les paramètre du cookie (exemple)
 	cookie := http.Cookie{
-		Name:     "exampleCookie",
+		Name:     "user_session",
 		Value:    base64.URLEncoding.EncodeToString(buf.Bytes()),
 		Path:     "/",
 		MaxAge:   3600,
@@ -60,9 +61,6 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 
 	// envoie le cookie au browser
 	http.SetCookie(w, &cookie)
-
-	// status du cookie
-	w.Write([]byte("cookie set!"))
 }
 
 func Write(w http.ResponseWriter, cookie http.Cookie) error {

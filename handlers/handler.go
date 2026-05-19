@@ -27,19 +27,16 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		for _, um := range UserNames {
-			if um == email {
+			if um == username {
 				uisused = true
 			}
 		}
-		if eisused {
-			return
-		}
-		if uisused {
-			return
-		}
 		UserNames = append(UserNames, username)
 		Emails = append(Emails, email)
-
+		if eisused || uisused {
+			log.Print(w, "Email or username already used")
+			return
+		}
 		if password1 != password2 {
 			log.Print(w, "Passwords do not match")
 			return
@@ -48,6 +45,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		users.UserRegister(email, username, password1, w, r)
 		log.Print(w, "Account created for %s", username)
 	}
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
