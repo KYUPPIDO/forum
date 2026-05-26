@@ -1,9 +1,9 @@
 package handlers
 
 import (
+	"forum/users"
 	"log"
 	"net/http"
-	"forum/users"
 )
 
 var Emails []string
@@ -16,32 +16,35 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		username := r.FormValue("username")
 		password1 := r.FormValue("password1")
 		password2 := r.FormValue("password2")
-
+		eisused := false
+		uisused := false
+		for _, em := range Emails {
+			if em == email {
+				eisused = true
+			}
+		}
+		for _, um := range UserNames {
+			if um == username {
+				uisused = true
+			}
+		}
+		UserNames = append(UserNames, username)
+		Emails = append(Emails, email)
+		if eisused || uisused {
+			log.Print(w, "Email or username already used")
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
 		if password1 != password2 {
 			log.Print(w, "Passwords do not match")
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		for _,Email := range Emails {
-			if email == Email {
-
-				return
-			}
-		}
-
-		for _,User := range UserNames {
-			if username == User {
-
-				return
-			}
-		}
-
-		Emails = append(Emails, email)
-		UserNames = append(UserNames, username)
-
-		users.UserRegister(email,username,password1,w,r)
+		users.UserRegister(email, username, password1, w, r)
 		log.Print(w, "Account created for %s", username)
 	}
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
@@ -52,30 +55,18 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		usernameNemail := r.FormValue("emailNusername")
 		logpassword := r.FormValue("password")
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 8977634 (feat: login func)
 		for _,verif := range Emails {
-			if verif == usernameNemail {
-				username = usernameNemail
-				ver = true
-			}
-		}
-		for _,verif := range UserNames {
 			if verif == usernameNemail {
 				email = usernameNemail
 				ver = true
 			}
 		}
-<<<<<<< HEAD
-		
-<<<<<<< HEAD
-=======
->>>>>>> 8912480 (feat: login init)
-=======
->>>>>>> 8977634 (feat: login func)
-=======
+		for _,verif := range UserNames {
+			if verif == usernameNemail {
+				username = usernameNemail
+				ver = true
+			}
+		}
 		if ver && username != "" {
 			users.UserLoginU(usernameNemail,logpassword,w,r)
 		} else if ver && email != ""{
@@ -84,7 +75,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			
 			return
 		}
->>>>>>> ca69f43 (feat: login without cookies)
 
 	}
 }
