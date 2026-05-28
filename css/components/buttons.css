@@ -1,3 +1,12 @@
+/* Désactive visuellement le bouton Create Post si non connecté */
+.btn-disabled,
+.btn-login[disabled] {
+  background: #ccc !important;
+  color: #888 !important;
+  cursor: not-allowed !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
 .btn-login {
   background: var(--accent-primary);
   color: #fff;
