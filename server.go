@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"forum/handlers"
 	"forum/post"
+	"forum/voting"
 	"log"
 	"net/http"
 	"os"
@@ -123,6 +124,8 @@ func main() {
 	mux.HandleFunc("/api/post-image", post.GetPostImageHandler)
 	mux.HandleFunc("/create-comment", post.CreateCommentHandler)
 	mux.HandleFunc("/api/comments", post.GetCommentsHandler)
+	mux.HandleFunc("/like", voting.HandleLike)
+	mux.HandleFunc("/dislike", voting.HandleDislike)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
 	mux.HandleFunc("/login", handlers.LoginHandler)
 
