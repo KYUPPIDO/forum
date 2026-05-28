@@ -18,3 +18,8 @@ func GetUserID(r *http.Request) (string, error) {
 	}
 	return userUUID, nil
 }
+
+func clearOppositeVote(postID string, userID string, tableName string) error {
+	_, err := db.Exec("DELETE FROM "+tableName+" WHERE post_id = ? AND user_id = ?", postID, userID)
+	return err
+}

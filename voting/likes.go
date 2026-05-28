@@ -72,6 +72,10 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
+		if err := clearOppositeVote(postID, userUUID, "Dislikes"); err != nil {
+			http.Error(w, "Failed to clear dislike", http.StatusInternalServerError)
+			return
+		}
 		_, err := db.Exec("INSERT INTO Likes (post_id, user_id) VALUES (?, ?)", postID, userUUID)
 		if err != nil {
 			http.Error(w, "Failed to like post", http.StatusInternalServerError)

@@ -7,19 +7,27 @@ function initVoting() {
 }
 
 function loadVoteCounts() {
-  // Load like counts for all posts
+  // Load the likes and dislikes
   document.querySelectorAll(".vote-group").forEach(function (group) {
-    var postID = group.getAttribute("data-post-id");
-    if (postID) {
-      // Fetch like count
-      fetch("/like?post_id=" + postID)
-        .then((response) => response.json())
-        .then((data) => {
-          group.querySelector(".vote-count").textContent = data.count;
-        })
-        .catch((err) => console.error("Error loading like count:", err));
-    }
+    updateVoteCounts(group);
   });
+}
+
+function updateVoteCounts(group) {
+  var postID = group.getAttribute("data-post-id");
+  if (!postID) return;
+
+  Promise.all([
+    fetch("/like?post_id=" + postID).then((response) => response.json()),
+    fetch("/dislike?post_id=" + postID).then((response) => response.json()),
+  ])
+    .then(([likeData, dislikeData]) => {
+      var likeCount = group.querySelector(".like-count");
+      var dislikeCount = group.querySelector(".dislike-count");
+      if (likeCount) likeCount.textContent = likeData.count;
+      if (dislikeCount) dislikeCount.textContent = dislikeData.count;
+    })
+    .catch((err) => console.error("Error loading vote counts:", err));
 }
 
 function handleUpvote() {
@@ -36,10 +44,9 @@ function handleUpvote() {
   fetch("/like?post_id=" + postID, {
     method: "POST",
   })
-    // waits for the response
     .then((response) => response.json())
-    .then((data) => {
-      group.find(".vote-count").text(data.count);
+    .then(() => {
+      updateVoteCounts(group[0]);
     })
     .catch((err) => console.error("Error liking post:", err));
   setTimeout(function () {
@@ -62,8 +69,8 @@ function handleDownvote() {
     method: "POST",
   })
     .then((response) => response.json())
-    .then((data) => {
-      group.find(".vote-count").text(data.count);
+    .then(() => {
+      updateVoteCounts(group[0]);
     })
     .catch((err) => console.error("Error disliking post:", err));
   setTimeout(function () {
