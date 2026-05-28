@@ -56,10 +56,9 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 	// les paramètre du cookie (exemple)
 	cookie := http.Cookie{
 		Name:     "user_session",
-		Value:    string(buf.Bytes()),
+		Value:    string(buf.String()),
 		Path:     "/",
 		MaxAge:   3600,
-		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	}
 

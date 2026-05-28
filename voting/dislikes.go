@@ -11,14 +11,13 @@ type DislikeResponse struct {
 
 func HandleDislike(w http.ResponseWriter, r *http.Request) {
 	postID := r.URL.Query().Get("post_id")
-	userID := r.URL.Query().Get("user_id")
 
-	if postID == "" || userID == "" {
-		http.Error(w, "Missing post_id or user_id", http.StatusBadRequest)
+	if postID == "" {
+		http.Error(w, "Missing post_id", http.StatusBadRequest)
 		return
 	}
 
-	// GET request - just return the count
+	// sends the count
 	if r.Method == "GET" {
 		var count int
 		err := db.QueryRow("SELECT COUNT(*) FROM Dislikes WHERE post_id = ?", postID).Scan(&count)
@@ -31,25 +30,29 @@ func HandleDislike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// POST request - toggle dislike
-	// Check if user already disliked this post
+	userUUID, err := GetUserID(r)
+	if err != nil {
+		http.Error(w, "User not authenticated", http.StatusUnauthorized)
+		return
+	}
+
+	// check user dislike post before
 	var existingDislike int
-	err := db.QueryRow("SELECT COUNT(*) FROM Dislikes WHERE post_id = ? AND user_id = ?", postID, userID).Scan(&existingDislike)
+	err = db.QueryRow("SELECT COUNT(*) FROM Dislikes WHERE post_id = ? AND user_id = ?", postID, userUUID).Scan(&existingDislike)
 	if err != nil {
 		http.Error(w, "Failed to check dislike status", http.StatusInternalServerError)
 		return
 	}
 
+	// if dilike true then remove if dislike false then add dislike to db
 	if existingDislike > 0 {
-		// User already disliked - remove the dislike
-		_, err := db.Exec("DELETE FROM Dislikes WHERE post_id = ? AND user_id = ?", postID, userID)
+		_, err := db.Exec("DELETE FROM Dislikes WHERE post_id = ? AND user_id = ?", postID, userUUID)
 		if err != nil {
 			http.Error(w, "Failed to remove dislike", http.StatusInternalServerError)
 			return
 		}
 	} else {
-		// User hasn't disliked - add the dislike
-		_, err := db.Exec("INSERT INTO Dislikes (post_id, user_id) VALUES (?, ?)", postID, userID)
+		_, err := db.Exec("INSERT INTO Dislikes (post_id, user_id) VALUES (?, ?)", postID, userUUID)
 		if err != nil {
 			http.Error(w, "Failed to dislike post", http.StatusInternalServerError)
 			return
@@ -64,7 +67,7 @@ func HandleDislike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Send back the count as JSON
+	// Send Json
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(DislikeResponse{Count: count})
 }

@@ -15,6 +15,7 @@ type Like struct {
 
 type LikeResponse struct {
 	Count int `json:"count"`
+	ID   int `json:"id,omitempty"`
 }
 
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
@@ -31,14 +32,13 @@ func init() {
 
 func HandleLike(w http.ResponseWriter, r *http.Request) {
 	postID := r.URL.Query().Get("post_id")
-	userID := r.URL.Query().Get("user_id")
 
-	if postID == "" || userID == "" {
-		http.Error(w, "Missing post_id or user_id", http.StatusBadRequest)
+	if postID == "" {
+		http.Error(w, "Missing post_id", http.StatusBadRequest)
 		return
 	}
 
-	// GET request - just return the count
+	// return the count of likes 
 	if r.Method == "GET" {
 		var count int
 		err := db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ?", postID).Scan(&count)
@@ -51,25 +51,28 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// POST request - toggle like
-	// Check if user already liked this post
+	userUUID, err := GetUserID(r)
+	if err != nil {
+		http.Error(w, "User not authenticated", http.StatusUnauthorized)
+		return
+	}
+
+	// check if user liked post before 
 	var existingLike int
-	err := db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ? AND user_id = ?", postID, userID).Scan(&existingLike)
+	err = db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ? AND user_id = ?", postID, userUUID).Scan(&existingLike)
 	if err != nil {
 		http.Error(w, "Failed to check like status", http.StatusInternalServerError)
 		return
 	}
-
+	// user already like so remove like else add like in db
 	if existingLike > 0 {
-		// User already liked - remove the like
-		_, err := db.Exec("DELETE FROM Likes WHERE post_id = ? AND user_id = ?", postID, userID)
+		_, err := db.Exec("DELETE FROM Likes WHERE post_id = ? AND user_id = ?", postID, userUUID)
 		if err != nil {
 			http.Error(w, "Failed to unlike post", http.StatusInternalServerError)
 			return
 		}
 	} else {
-		// User hasn't liked - add the like
-		_, err := db.Exec("INSERT INTO Likes (post_id, user_id) VALUES (?, ?)", postID, userID)
+		_, err := db.Exec("INSERT INTO Likes (post_id, user_id) VALUES (?, ?)", postID, userUUID)
 		if err != nil {
 			http.Error(w, "Failed to like post", http.StatusInternalServerError)
 			return
@@ -84,7 +87,7 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Send back the count as JSON
+	// Send count to js as json
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(LikeResponse{Count: count})
 }
