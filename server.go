@@ -47,11 +47,13 @@ func ResetDatabase() error {
 	// Multiple statements in one Exec (works with Exec, not Prepare)
 	_, err = db.Exec(`
 	DELETE FROM post_images;
-        DELETE FROM Post_Categories;
         DELETE FROM users;
         DELETE FROM post;
 		DELETE FROM Comments;
+		DELETE FROM Likes;
+		DELETE FROM Dislikes;
 		UPDATE sqlite_sequence SET seq = 0 WHERE name IN ('users', 'post', 'Comments', 'Post_Categories');
+		UPDATE sqlite_sequence SET seq = 0 WHERE name IN ('users', 'post', 'Comments', 'Post_Categories', 'Likes', 'Dislikes');
     `)
 
 	if err != nil {
