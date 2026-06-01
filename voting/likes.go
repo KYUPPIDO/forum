@@ -15,7 +15,7 @@ type Like struct {
 
 type LikeResponse struct {
 	Count int `json:"count"`
-	ID   int `json:"id,omitempty"`
+	ID    int `json:"id,omitempty"`
 }
 
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
@@ -38,7 +38,7 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// return the count of likes 
+	// return the count of likes
 	if r.Method == "GET" {
 		var count int
 		err := db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ?", postID).Scan(&count)
@@ -57,7 +57,7 @@ func HandleLike(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// check if user liked post before 
+	// check if user liked post before
 	var existingLike int
 	err = db.QueryRow("SELECT COUNT(*) FROM Likes WHERE post_id = ? AND user_id = ?", postID, userUUID).Scan(&existingLike)
 	if err != nil {

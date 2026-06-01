@@ -12,7 +12,6 @@ import (
 	"net/http"
 )
 
-
 var secret = []byte("je-suis-un-secret-malicieux-tu-me-vois")
 
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
@@ -31,7 +30,6 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 	}
 	defer db.Close()
 
-
 	var buf bytes.Buffer
 	var user User
 	err = db.QueryRow("SELECT uuid FROM users WHERE User_id = ?", userID).Scan(&user.Uuid)
@@ -46,7 +44,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 	}
 
 	// cryptage du cookie pour eviter la prise de donée sensible
-	err = gob.NewEncoder(&buf).Encode(&user.Uuid)
+	err = gob.NewEncoder(&buf).Encode(&user)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "server error", http.StatusInternalServerError)
@@ -72,58 +70,57 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 }
 
 func Write(w http.ResponseWriter, cookie http.Cookie) error {
-    // 1. On encode la valeur d'origine en base64
-    b64Value := base64.URLEncoding.EncodeToString([]byte(cookie.Value))
+	// 1. On encode la valeur d'origine en base64
+	b64Value := base64.URLEncoding.EncodeToString([]byte(cookie.Value))
 
-    // 2. On crée une signature HMAC-SHA256 avec notre clé secrète
-    mac := hmac.New(sha256.New, secret)
-    mac.Write([]byte(cookie.Name + b64Value)) // On signe le nom + la valeur
-    signature := mac.Sum(nil)
+	// 2. On crée une signature HMAC-SHA256 avec notre clé secrète
+	mac := hmac.New(sha256.New, secret)
+	mac.Write([]byte(cookie.Name + b64Value)) // On signe le nom + la valeur
+	signature := mac.Sum(nil)
 
-    // 3. On attache la signature au cookie (ValeurOriginale.Signature)
-    cookie.Value = b64Value + "." + base64.URLEncoding.EncodeToString(signature)
+	// 3. On attache la signature au cookie (ValeurOriginale.Signature)
+	cookie.Value = b64Value + "." + base64.URLEncoding.EncodeToString(signature)
 
-    if len(cookie.String()) > 4096 {
-        return errors.New("cookie too large")
-    }
+	if len(cookie.String()) > 4096 {
+		return errors.New("cookie too large")
+	}
 	http.SetCookie(w, &cookie)
-    return nil
+	return nil
 }
 
 func Read(r *http.Request, name string) (string, error) {
-    cookie, err := r.Cookie(name)
-    if err != nil {
-        return "", err
-    }
+	cookie, err := r.Cookie(name)
+	if err != nil {
+		return "", err
+	}
 
-    // 1. On sépare la valeur de la signature (on cherche le point ".")
-    parts := bytes.SplitN([]byte(cookie.Value), []byte("."), 2)
-    if len(parts) != 2 {
-        return "", errors.New("invalid cookie format")
-    }
+	// 1. On sépare la valeur de la signature (on cherche le point ".")
+	parts := bytes.SplitN([]byte(cookie.Value), []byte("."), 2)
+	if len(parts) != 2 {
+		return "", errors.New("invalid cookie format")
+	}
 
-    b64Value := parts[0]
-    receivedSignature, err := base64.URLEncoding.DecodeString(string(parts[1]))
-    if err != nil {
-        return "", err
-    }
+	b64Value := parts[0]
+	receivedSignature, err := base64.URLEncoding.DecodeString(string(parts[1]))
+	if err != nil {
+		return "", err
+	}
 
-    // 2. On recalcule la signature pour vérifier si quelqu't'as triché
-    mac := hmac.New(sha256.New, secret)
-    mac.Write([]byte(cookie.Name + string(b64Value)))
-    expectedSignature := mac.Sum(nil)
+	// 2. On recalcule la signature pour vérifier si quelqu't'as triché
+	mac := hmac.New(sha256.New, secret)
+	mac.Write([]byte(cookie.Name + string(b64Value)))
+	expectedSignature := mac.Sum(nil)
 
-    // 3. Comparaison sécurisée contre les attaques temporelles (Time Attacks)
-    if !hmac.Equal(receivedSignature, expectedSignature) {
-        return "", errors.New("cookie signature invalid (tampered!)")
-    }
+	// 3. Comparaison sécurisée contre les attaques temporelles (Time Attacks)
+	if !hmac.Equal(receivedSignature, expectedSignature) {
+		return "", errors.New("cookie signature invalid (tampered!)")
+	}
 
-    // 4. Si c'est bon, on décode la vraie valeur
-    value, err := base64.URLEncoding.DecodeString(string(b64Value))
-    if err != nil {
-        return "", err
-    }
+	// 4. Si c'est bon, on décode la vraie valeur
+	value, err := base64.URLEncoding.DecodeString(string(b64Value))
+	if err != nil {
+		return "", err
+	}
 
-    return string(value), nil
+	return string(value), nil
 }
-
