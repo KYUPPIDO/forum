@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <link rel="icon" type="image/svg+xml" href="icon/usergroup.svg">
@@ -9,14 +10,15 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/2.0.2/anime.min.js"></script>
   <script>
-    (function() {
+    (function () {
       var savedTheme = localStorage.getItem('theme');
       if (savedTheme && savedTheme !== 'light') {
-          document.documentElement.classList.add(savedTheme);
+        document.documentElement.classList.add(savedTheme);
       }
     })();
   </script>
 </head>
+
 <body class="loading">
 
 
@@ -45,13 +47,14 @@
         <button type="submit" class="btn-submit">Log In</button>
       </form>
 
-      <p class="auth-switch">New here? <label for="login-modal-toggle" class="link-switch" id="switch-to-register">Sign Up</label></p>
+      <p class="auth-switch">New here? <label for="login-modal-toggle" class="link-switch" id="switch-to-register">Sign
+          Up</label></p>
     </div>
   </div>
 
 
   <!-- Register Modal -->
-  
+
   <input type="checkbox" id="register-modal-toggle" class="modal-toggle">
   <div class="modal-overlay" id="register-overlay">
     <div class="modal">
@@ -83,8 +86,9 @@
         <div class="form-error" id="register-error">Email is already taken</div>
 
         <button type="submit" class="btn-submit">Sign Up</button>
-</form>
-      <p class="auth-switch">Already have an account? <label for="register-modal-toggle" class="link-switch" id="switch-to-login">Log In</label></p>
+      </form>
+      <p class="auth-switch">Already have an account? <label for="register-modal-toggle" class="link-switch"
+          id="switch-to-login">Log In</label></p>
     </div>
   </div>
 
@@ -153,10 +157,7 @@
             <span class="user-caret">&#9662;</span>
           </button>
           <div class="user-dropdown" id="user-dropdown">
-            <a href="#">&#128100; Profile</a>
-            <a href="#">&#9881; Settings</a>
-            <hr>
-            <a href="#" class="logout-link">&#10140; Log Out</a>
+            <a href="/logout" class="logout-link">&#10140; Log Out</a>
           </div>
         </div>
       </div>
@@ -241,10 +242,12 @@
       <!-- Filter bar -->
       <div class="filter-bar">
         <div class="filter-pills">
-          <button class="filter-pill active"><img src="icon/trending.svg" alt="Trending" class="vote-icon"> Trending</button>
+          <button class="filter-pill active"><img src="icon/trending.svg" alt="Trending" class="vote-icon">
+            Trending</button>
           <button class="filter-pill"><img src="icon/new.svg" alt="New" class="vote-icon"> New</button>
         </div>
-        <button type="button" class="btn-login logged-in-only" onclick="document.getElementById('create-post-toggle').checked=true;">Create Post</button>
+        <button type="button" class="btn-login logged-in-only"
+          onclick="document.getElementById('create-post-toggle').checked=true;">Create Post</button>
       </div>
 
       <div id="posts-container"></div>
@@ -263,6 +266,7 @@
   <script src="javascript/create-post-guard.js"></script> -->
   <script src="javascript/filters.js"></script>
   <script src="javascript/auth-modal.js"></script>
+  <script src="javascript/auth-state.js"></script>
   <script>
     function escapeHtml(value) {
       return String(value || '')
@@ -288,20 +292,20 @@
         return '/uploads/' + imageValue;
       }
 
-      posts.forEach(function(post) {
+      posts.forEach(function (post) {
         const comments = commentsByPost[String(post.id)] || [];
-        const commentsHTML = comments.map(function(comment) {
+        const commentsHTML = comments.map(function (comment) {
           return '<div class="comment">' +
             '<div class="comment-header">' +
-              '<div class="comment-avatar"></div>' +
-              '<span class="comment-author">' + escapeHtml(comment.author || 'unknown') + '</span>' +
-              '<span class="comment-time">&middot; ' + escapeHtml(comment.date || '') + '</span>' +
+            '<div class="comment-avatar"></div>' +
+            '<span class="comment-author">' + escapeHtml(comment.author || 'unknown') + '</span>' +
+            '<span class="comment-time">&middot; ' + escapeHtml(comment.date || '') + '</span>' +
             '</div>' +
             '<p class="comment-body">' + escapeHtml(comment.content || '') + '</p>' +
-          '</div>';
+            '</div>';
         }).join('');
 
-        const categories = (post.categories || []).map(function(c) {
+        const categories = (post.categories || []).map(function (c) {
           return '<span class="post-cat">' + escapeHtml(c) + '</span>';
         }).join('');
 
@@ -309,33 +313,33 @@
         card.className = 'post';
         card.innerHTML =
           '<div class="post-header">' +
-            '<div class="avatar"></div>' +
-            '<span class="post-author">' + escapeHtml(post.author || 'unknown') + '</span>' +
-            '<span class="post-time">&middot; ' + escapeHtml(post.date || '') + '</span>' +
-            '<div class="post-categories">' + categories + '</div>' +
+          '<div class="avatar"></div>' +
+          '<span class="post-author">' + escapeHtml(post.author || 'unknown') + '</span>' +
+          '<span class="post-time">&middot; ' + escapeHtml(post.date || '') + '</span>' +
+          '<div class="post-categories">' + categories + '</div>' +
           '</div>' +
           '<h3>' + escapeHtml(post.title || '') + '</h3>' +
           '<p class="post-body">' + escapeHtml(post.body || '') + '</p>' +
           (post.image ? '<img class="post-image" src="' + escapeHtml(resolvePostImageSrc(post.image)) + '" alt="Post image">' : '') +
           '<div class="post-actions">' +
-            '<div class="vote-group" data-post-id="' + post.id + '">' +
-              '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
-              '<span class="vote-count like-count" title="Likes">0</span>' +
-              '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
-              '<span class="vote-count dislike-count" title="Dislikes">0</span>' +
-            '</div>' +
-            '<button class="action-btn comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (' + comments.length + ')</button>' +
+          '<div class="vote-group" data-post-id="' + post.id + '">' +
+          '<button class="vote-btn upvote" title="Like"><img src="icon/thumbsupempty.svg" alt="Like" class="vote-icon"></button>' +
+          '<span class="vote-count like-count" title="Likes">0</span>' +
+          '<button class="vote-btn downvote" title="Dislike"><img src="icon/thumbsdownempty.svg" alt="Dislike" class="vote-icon"></button>' +
+          '<span class="vote-count dislike-count" title="Dislikes">0</span>' +
+          '</div>' +
+          '<button class="action-btn comments-toggle-btn"><img src="icon/comment.svg" alt="Comments" class="vote-icon"> Show Comments (' + comments.length + ')</button>' +
           '</div>' +
           '<div class="comments-section">' +
-            '<div class="comments-list">' + commentsHTML + '</div>' +
-            '<div class="add-comment logged-in-only">' +
-              '<div class="comment-avatar"></div>' +
-              '<form class="comment-form" method="POST" action="/create-comment">' +
-                '<input type="hidden" name="post_id" value="' + escapeHtml(post.id) + '">' +
-                '<input name="content" type="text" placeholder="Add a comment..." class="comment-input" required>' +
-                '<button type="submit" class="btn-comment-submit">&#10148;</button>' +
-              '</form>' +
-            '</div>' +
+          '<div class="comments-list">' + commentsHTML + '</div>' +
+          '<div class="add-comment logged-in-only">' +
+          '<div class="comment-avatar"></div>' +
+          '<form class="comment-form" method="POST" action="/create-comment">' +
+          '<input type="hidden" name="post_id" value="' + escapeHtml(post.id) + '">' +
+          '<input name="content" type="text" placeholder="Add a comment..." class="comment-input" required>' +
+          '<button type="submit" class="btn-comment-submit">&#10148;</button>' +
+          '</form>' +
+          '</div>' +
           '</div>';
 
         container.appendChild(card);
@@ -345,7 +349,7 @@
     }
 
     function groupCommentsByPost(comments) {
-      return (comments || []).reduce(function(acc, comment) {
+      return (comments || []).reduce(function (acc, comment) {
         const key = String(comment.post_id);
         if (!acc[key]) acc[key] = [];
         acc[key].push(comment);
@@ -355,29 +359,31 @@
 
     function loadPosts() {
       Promise.all([
-        fetch('/api/posts').then(function(res) { return res.json(); }),
-        fetch('/api/comments').then(function(res) { return res.json(); })
+        fetch('/api/posts').then(function (res) { return res.json(); }),
+        fetch('/api/comments').then(function (res) { return res.json(); })
       ])
-        .then(function(results) {
+        .then(function (results) {
           const posts = results[0] || [];
           const comments = results[1] || [];
           const commentsByPost = groupCommentsByPost(comments);
           renderPosts(posts, commentsByPost);
           if (typeof initVoting === 'function') initVoting();
         })
-        .catch(function() {});
+        .catch(function () { });
     }
 
-    window.addEventListener('load', function() {
+    window.addEventListener('load', function () {
       document.body.classList.remove('loading');
       loadPosts();
     });
-    
+
   </script>
-  
+
 
 </body>
+
 </html>
 
 </body>
+
 </html>

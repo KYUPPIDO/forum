@@ -130,6 +130,8 @@ func main() {
 	mux.HandleFunc("/dislike", voting.HandleDislike)
 	mux.HandleFunc("/register", handlers.RegisterHandler)
 	mux.HandleFunc("/login", handlers.LoginHandler)
+	mux.HandleFunc("/api/me", handlers.MeHandler)
+	mux.HandleFunc("/logout", handlers.LogoutHandler)
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Forum server starting on http://localhost%s", addr)
