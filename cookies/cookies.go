@@ -46,7 +46,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 	}
 
 	// cryptage du cookie pour eviter la prise de donée sensible
-	err = gob.NewEncoder(&buf).Encode(&user)
+	err = gob.NewEncoder(&buf).Encode(&user.Uuid)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "server error", http.StatusInternalServerError)
@@ -57,6 +57,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 	cookie := http.Cookie{
 		Name:     "user_session",
 		Value:    string(buf.String()),
+		Secure:   true,
 		Path:     "/",
 		MaxAge:   3600,
 		SameSite: http.SameSiteLaxMode,
