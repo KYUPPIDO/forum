@@ -3,6 +3,7 @@ package post
 import (
 	"database/sql"
 	"encoding/json"
+	"forum/voting"
 	"log"
 	"net/http"
 
@@ -80,7 +81,26 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	r.ParseForm()
-	userID := "1"
+	// Verify User via cookie
+	userUUID, err := voting.GetUserID(r)
+	if err != nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	dbAuth, err := sql.Open("sqlite3", forumDSN)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	defer dbAuth.Close()
+
+	var userID string
+	if err := dbAuth.QueryRow("SELECT user_ID FROM users WHERE uuid = ?", userUUID).Scan(&userID); err != nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
 	postID := r.FormValue("post_id")
 	content := r.FormValue("content")
 

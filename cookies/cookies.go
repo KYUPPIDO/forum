@@ -17,10 +17,11 @@ var secret = []byte("je-suis-un-secret-malicieux-tu-me-vois")
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
 
 type User struct {
-	Uuid string
+	Uuid  string
+	TabId string
 }
 
-func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
+func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int, tabId string) {
 
 	// opening forum.db
 	db, err := sql.Open("sqlite3", forumDSN)
@@ -42,6 +43,7 @@ func SetCookieHandler(w http.ResponseWriter, r *http.Request, userID int) {
 		}
 		return
 	}
+	user.TabId = tabId
 
 	// cryptage du cookie pour eviter la prise de donée sensible
 	err = gob.NewEncoder(&buf).Encode(&user)
@@ -123,4 +125,26 @@ func Read(r *http.Request, name string) (string, error) {
 	}
 
 	return string(value), nil
+}
+
+func ValidateAuth(r *http.Request) (User, bool) {
+	var u User
+	payload, err := Read(r, "user_session")
+	if err != nil || payload == "" {
+		return u, false
+	}
+	buf := bytes.NewBufferString(payload)
+	if err := gob.NewDecoder(buf).Decode(&u); err != nil || u.Uuid == "" {
+		return u, false
+	}
+	
+	reqTabID := r.Header.Get("X-Tab-Id")
+	if reqTabID == "" {
+		reqTabID = r.FormValue("tab_id")
+	}
+	
+	if u.TabId != reqTabID {
+		return u, false
+	}
+	return u, true
 }

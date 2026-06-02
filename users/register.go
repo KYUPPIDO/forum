@@ -51,7 +51,7 @@ func UserRegister(email, username, password string, w http.ResponseWriter,r *htt
 	// gives the user id to the cookies before redirecting
 	r.URL.RawQuery = "user_id=" + strconv.FormatInt(lastID, 10)
 
-	// call cookie setter (pass uuid string as before) and then redirect
-	cookies.SetCookieHandler(w, r, int(lastID))
+	tabId := r.FormValue("tab_id")
+	cookies.SetCookieHandler(w, r, int(lastID), tabId)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

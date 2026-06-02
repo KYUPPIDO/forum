@@ -43,6 +43,7 @@ function handleUpvote() {
 
   fetch("/like?post_id=" + postID, {
     method: "POST",
+    headers: { 'X-Tab-Id': typeof getTabId === 'function' ? getTabId() : sessionStorage.getItem('tab_id') }
   })
     .then((response) => response.json())
     .then(() => {
@@ -67,6 +68,7 @@ function handleDownvote() {
 
   fetch("/dislike?post_id=" + postID, {
     method: "POST",
+    headers: { 'X-Tab-Id': typeof getTabId === 'function' ? getTabId() : sessionStorage.getItem('tab_id') }
   })
     .then((response) => response.json())
     .then(() => {
