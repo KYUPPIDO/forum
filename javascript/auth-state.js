@@ -1,6 +1,19 @@
+function getTabId() {
+  var tabId = sessionStorage.getItem('tab_id');
+  if (!tabId) {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+      tabId = crypto.randomUUID();
+    } else {
+      tabId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    }
+    sessionStorage.setItem('tab_id', tabId);
+  }
+  return tabId;
+}
+
 // Check login state and toggle UI accordingly
 function initAuthState() {
-  fetch('/api/me')
+  fetch('/api/me', { headers: { 'X-Tab-Id': getTabId() } })
     .then(function(res) { return res.json(); })
     .then(function(data) {
       if (data.logged_in) {

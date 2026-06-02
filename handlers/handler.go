@@ -1,8 +1,6 @@
 package handlers
 
 import (
-	"bytes"
-	"encoding/gob"
 	"encoding/json"
 	"forum/cookies"
 	"forum/users"
@@ -14,17 +12,8 @@ var Emails []string
 var UserNames []string
 
 func MeHandler(w http.ResponseWriter, r *http.Request) {
-	payload, err := cookies.Read(r, "user_session")
-	if err != nil || payload == "" {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(`{"logged_in":false}`))
-		return
-	}
-
-	var u cookies.User
-	buf := bytes.NewBufferString(payload)
-	if err := gob.NewDecoder(buf).Decode(&u); err != nil || u.Uuid == "" {
+	u, valid := cookies.ValidateAuth(r)
+	if !valid {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
 		w.Write([]byte(`{"logged_in":false}`))
@@ -32,7 +21,7 @@ func MeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var username, email string
-	err = db.QueryRow("SELECT username, email FROM users WHERE uuid = ?", u.Uuid).Scan(&username, &email)
+	err := db.QueryRow("SELECT username, email FROM users WHERE uuid = ?", u.Uuid).Scan(&username, &email)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
@@ -50,13 +39,9 @@ func MeHandler(w http.ResponseWriter, r *http.Request) {
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	// Unset is_logged in db if we can find the user
-	payload, err := cookies.Read(r, "user_session")
-	if err == nil && payload != "" {
-		var u cookies.User
-		buf := bytes.NewBufferString(payload)
-		if err := gob.NewDecoder(buf).Decode(&u); err == nil && u.Uuid != "" {
-			db.Exec("UPDATE users SET is_logged = 0 WHERE uuid = ?", u.Uuid)
-		}
+	u, valid := cookies.ValidateAuth(r)
+	if valid {
+		db.Exec("UPDATE users SET is_logged = 0 WHERE uuid = ?", u.Uuid)
 	}
 
 	http.SetCookie(w, &http.Cookie{

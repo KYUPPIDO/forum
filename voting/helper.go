@@ -1,26 +1,14 @@
 package voting
 
 import (
-	"bytes"
-	"encoding/gob"
 	"fmt"
 	"forum/cookies"
 	"net/http"
 )
 
-// retrieves the ID helper similar to GetcookieHandler
 func GetUserID(r *http.Request) (string, error) {
-	payload, err := cookies.Read(r, "user_session")
-	if err != nil || payload == "" {
-		return "", fmt.Errorf("user not authenticated")
-	}
-	
-	var u cookies.User
-	buf := bytes.NewBufferString(payload)
-	if err := gob.NewDecoder(buf).Decode(&u); err != nil {
-		return "", fmt.Errorf("invalid session payload")
-	}
-	if u.Uuid == "" {
+	u, valid := cookies.ValidateAuth(r)
+	if !valid || u.Uuid == "" {
 		return "", fmt.Errorf("user not authenticated")
 	}
 	return u.Uuid, nil

@@ -40,7 +40,7 @@ func UserLoginU(name, logpassword string, w http.ResponseWriter, r *http.Request
 		_ = db.QueryRow("SELECT User_id FROM users WHERE username = ?;", name).Scan(&userID)
 		if userID > 0 {
 			getCookieHandler(w, r)
-			cookies.SetCookieHandler(w, r, userID)
+			cookies.SetCookieHandler(w, r, userID, r.FormValue("tab_id"))
 		}
 
 	}
@@ -64,7 +64,7 @@ func UserLoginE(name, logpassword string, w http.ResponseWriter, r *http.Request
 		_ = db.QueryRow("SELECT User_id FROM users WHERE username = ?;", name).Scan(&userID)
 		if userID > 0 {
 			getCookieHandler(w, r)
-			cookies.SetCookieHandler(w, r, userID)
+			cookies.SetCookieHandler(w, r, userID, r.FormValue("tab_id"))
 		}
 
 	}
