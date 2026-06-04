@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/icon/usergroup.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error {{.Code}} - Forum</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme && savedTheme !== 'light') {
+        document.documentElement.classList.add(savedTheme);
+      }
+    })();
+  </script>
+  <style>
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .error-code {
+      font-size: 8rem;
+      font-weight: 800;
+      color: var(--accent-light);
+      margin: 0;
+      line-height: 1;
+      text-shadow: 2px 4px 10px rgba(0,0,0,0.1);
+    }
+    .error-message {
+      font-size: 1.5rem;
+      color: var(--text-color);
+      margin: 20px 0 40px;
+      max-width: 600px;
+    }
+    .btn-home {
+      display: inline-block;
+      padding: 12px 24px;
+      background: var(--accent-gradient);
+      color: var(--btn-text);
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-home:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    [data-theme="dark"] .error-code, 
+    [data-theme="lush"] .error-code {
+      text-shadow: 2px 4px 15px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="/" class="logo" style="text-decoration: none; color: inherit;">forum</a>
+  </nav>
+
+  <div class="error-container">
+    <h1 class="error-code">{{.Code}}</h1>
+    <p class="error-message">{{.Message}}</p>
+    <a href="/" class="btn-home">Return to Homepage</a>
+  </div>
+
+</body>
+</html>

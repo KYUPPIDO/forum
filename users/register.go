@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"forum/cookies"
+	"forum/errorpage"
 	"net/http"
 	"strconv"
 
@@ -19,7 +20,7 @@ func UserRegister(email, username, password string, w http.ResponseWriter,r *htt
 	db, err := sql.Open("sqlite3", "./database/forum.db")
 	if err != nil {
 		fmt.Println("DB open error:", err)
-		http.Error(w, "Datbase error", 500)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 	defer db.Close()
@@ -28,7 +29,7 @@ func UserRegister(email, username, password string, w http.ResponseWriter,r *htt
 	stmt, err := db.Prepare("INSERT INTO users(email,username,password,is_logged,uuid) VALUES(?,?,?,?,?)")
 	if err != nil {
 		fmt.Println("DB prepare error:", err)
-		http.Error(w, "Database error", 500)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 	defer stmt.Close()
@@ -37,14 +38,14 @@ func UserRegister(email, username, password string, w http.ResponseWriter,r *htt
 	result, err := stmt.Exec(email, username, password, 1, uid)
 	if err != nil {
 		fmt.Println("DB exec error:", err)
-		http.Error(w, "Database error", 500)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 
 	lastID, err := result.LastInsertId()
 	if err != nil {
 		fmt.Println("LastInsertId error:", err)
-		http.Error(w, "Database error", 500)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 
