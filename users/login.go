@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"forum/cookies"
+	"forum/errorpage"
 	"log"
 	"net/http"
 
@@ -28,8 +29,7 @@ func UserLoginU(name, logpassword string, w http.ResponseWriter, r *http.Request
 	username := db.QueryRow("SELECT password FROM users WHERE username = ?;", name)
 	err := username.Scan(&password)
 	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 
@@ -53,8 +53,7 @@ func UserLoginE(name, logpassword string, w http.ResponseWriter, r *http.Request
 	email := db.QueryRow("SELECT password FROM users WHERE email = ?;", name)
 	err := email.Scan(&password)
 	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
 		return
 	}
 

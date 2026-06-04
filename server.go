@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"forum/errorpage"
 	"forum/handlers"
 	"forum/post"
 	"forum/voting"
@@ -107,7 +108,7 @@ func main() {
 	// Serve the main page file that already exists in the project root.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
-			http.NotFound(w, r)
+			errorpage.ServeErrorPage(w, http.StatusNotFound, "Page Not Found")
 			return
 		}
 		http.ServeFile(w, r, "index.html")
