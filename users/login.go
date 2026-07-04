@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	_ "github.com/mattn/go-sqlite3"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const forumDSN = "file:./database/forum.db?_busy_timeout=10000&_journal_mode=WAL"
@@ -33,7 +34,7 @@ func UserLoginU(name, logpassword string, w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if password == logpassword {
+	if bcrypt.CompareHashAndPassword([]byte(password), []byte(logpassword)) == nil {
 		// mark logged in and set session cookie
 		_, _ = db.Exec("UPDATE users SET is_logged = 1 WHERE username = ?;", name)
 		var userID int
@@ -57,10 +58,10 @@ func UserLoginE(name, logpassword string, w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if password == logpassword {
-		_, _ = db.Exec("UPDATE users SET is_logged = 1 WHERE username = ?;", name)
+	if bcrypt.CompareHashAndPassword([]byte(password), []byte(logpassword)) == nil {
+		_, _ = db.Exec("UPDATE users SET is_logged = 1 WHERE email = ?;", name)
 		var userID int
-		_ = db.QueryRow("SELECT User_id FROM users WHERE username = ?;", name).Scan(&userID)
+		_ = db.QueryRow("SELECT User_id FROM users WHERE email = ?;", name).Scan(&userID)
 		if userID > 0 {
 			getCookieHandler(w, r)
 			cookies.SetCookieHandler(w, r, userID, r.FormValue("tab_id"))
@@ -74,13 +75,8 @@ func getCookieHandler(w http.ResponseWriter, r *http.Request) {
 	// Validate/read existing cookie, but never write response content here.
 	_, err := cookies.Read(r, "user_session")
 	if err != nil {
-		switch {
-		case errors.Is(err, http.ErrNoCookie):
-			return
-		case errors.Is(err, err):
-			log.Println("invalid cookie")
-		default:
-			log.Println(err)
+		if !errors.Is(err, http.ErrNoCookie) {
+			log.Println("invalid cookie:", err)
 		}
 		return
 	}

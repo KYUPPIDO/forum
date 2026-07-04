@@ -137,12 +137,12 @@ func ValidateAuth(r *http.Request) (User, bool) {
 	if err := gob.NewDecoder(buf).Decode(&u); err != nil || u.Uuid == "" {
 		return u, false
 	}
-	
+
 	reqTabID := r.Header.Get("X-Tab-Id")
 	if reqTabID == "" {
 		reqTabID = r.FormValue("tab_id")
 	}
-	
+
 	if u.TabId != reqTabID {
 		return u, false
 	}

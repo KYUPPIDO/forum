@@ -2,6 +2,5 @@ package model
 
 type User struct {
 	Username string
-	Theme int
-	 
+	Theme    int
 }

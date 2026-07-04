@@ -1,0 +1,11 @@
+# Compiled binary
+/forum
+
+# Logs and OS files
+*.log
+nohup.out
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/

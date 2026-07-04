@@ -10,11 +10,19 @@ import (
 
 	"github.com/google/uuid"
 	_ "github.com/mattn/go-sqlite3"
+	"golang.org/x/crypto/bcrypt"
 )
 
-
-func UserRegister(email, username, password string, w http.ResponseWriter,r *http.Request) {
+func UserRegister(email, username, password string, w http.ResponseWriter, r *http.Request) {
 	uid := uuid.NewString()
+
+	// Hash le mot de passe avant stockage, jamais de mot de passe en clair
+	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		fmt.Println("Password hash error:", err)
+		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Registration error")
+		return
+	}
 
 	// Ouvre la DB
 	db, err := sql.Open("sqlite3", "./database/forum.db")
@@ -35,7 +43,7 @@ func UserRegister(email, username, password string, w http.ResponseWriter,r *htt
 	defer stmt.Close()
 
 	// execute insert and capture result to get last insert id
-	result, err := stmt.Exec(email, username, password, 1, uid)
+	result, err := stmt.Exec(email, username, string(hashed), 1, uid)
 	if err != nil {
 		fmt.Println("DB exec error:", err)
 		errorpage.ServeErrorPage(w, http.StatusInternalServerError, "Database error")
